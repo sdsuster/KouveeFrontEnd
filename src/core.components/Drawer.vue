@@ -1,0 +1,208 @@
+<template>
+  <v-navigation-drawer
+    v-model="drawerData"
+    fixed
+    app
+    mobile-break-point="960">
+    <v-list-item class="px-2">
+      <v-list-item-avatar>
+        <v-img src="https://randomuser.me/api/portraits/men/85.jpg"></v-img>
+      </v-list-item-avatar>
+
+      <v-list-item-title>{{ userC ? userC.name : "" }}</v-list-item-title>
+    </v-list-item>
+
+    <v-divider></v-divider>
+    <v-list shaped>
+      <v-list-group
+        value="true"
+        v-if="isAuthorized(master_role)"
+        prepend-icon="fas fa-database"
+        append-icon="fas fa-angle-down"
+        no-action
+      >
+        <template v-slot:activator>
+          <v-list-item-title>{{ master_title }}</v-list-item-title>
+        </template>
+        <v-list-item v-for="item in masterMenu" :key="item.title" link :to="item.link">
+          <v-list-item-icon>
+            <v-icon>{{ item.icon }}</v-icon>
+          </v-list-item-icon>
+          <v-list-item-content>
+            <v-list-item-title>{{ item.title }}</v-list-item-title>
+          </v-list-item-content>
+        </v-list-item>
+      </v-list-group>
+
+      <v-list-item link :to="procurement.link">
+        <v-list-item-icon>
+          <v-icon>{{ procurement.icon }}</v-icon>
+        </v-list-item-icon>
+        <v-list-item-content>
+          <v-list-item-title>{{ procurement.title }}</v-list-item-title>
+        </v-list-item-content>
+      </v-list-item>
+      <v-list-group
+        v-if="isAuthorized(transaction.role)"
+        :prepend-icon="transaction.icon"
+        append-icon="fas fa-angle-down"
+        no-action
+      >
+        <template v-slot:activator>
+          <v-list-item-title>{{ transaction.title }}</v-list-item-title>
+        </template>
+        <v-list-item v-for="item in transaction.items" :key="item.title" link :to="item.link">
+          <v-list-item-icon>
+            <v-icon>{{ item.icon }}</v-icon>
+          </v-list-item-icon>
+          <v-list-item-content>
+            <v-list-item-title>{{ item.title }}</v-list-item-title>
+          </v-list-item-content>
+        </v-list-item>
+      </v-list-group>
+      <v-list-item link :to="payment.link">
+        <v-list-item-icon>
+          <v-icon>{{ payment.icon }}</v-icon>
+        </v-list-item-icon>
+        <v-list-item-content>
+          <v-list-item-title>{{ payment.title }}</v-list-item-title>
+        </v-list-item-content>
+      </v-list-item>
+      <v-divider></v-divider>
+      <v-subheader>Pengguna</v-subheader>
+    </v-list>
+
+    <template v-slot:append>
+      <v-divider></v-divider>
+      <div class="pa-2">
+        <v-btn width="80%" class="grey--text" text>
+          <v-icon left>fas fa-sign-out-alt fa-flip-horizontal</v-icon>Log out
+        </v-btn>
+        <v-btn class="ml-2" v-on:click="TOGLE_THEME" icon>
+          <v-icon>fas fa-sun</v-icon>
+        </v-btn>
+      </div>
+    </template>
+  </v-navigation-drawer>
+</template>
+
+<script>
+import { mapGetters, mapActions } from 'vuex';
+
+export default {
+  methods: {
+    ...mapGetters('auth', ['user', 'isAuthorized']),
+    ...mapActions('layout', ['TOGLE_THEME']),
+    searchFocusEvent() {
+      this.searchFocus = true;
+    },
+    searchBlurEvent() {
+      this.searchFocus = false;
+    },
+  },
+  computed: {
+    userC() {
+      return this.user();
+    },
+    isAuthorizedC(roleAcess) {
+      return this.isAuthorized(roleAcess);
+    },
+    masterMenu() {
+      return this.master.filter((item) => this.isAuthorizedC(item.role));
+    },
+  },
+  data() {
+    return {
+      drawerData: true,
+      master_title: 'Master Data',
+      master_role: ['owner'],
+      master: [
+        {
+          title: 'Produk',
+          icon: 'fas fa-boxes',
+          role: ['owner'],
+          link: 'master/product',
+        },
+        {
+          title: 'Layanan',
+          icon: 'fas fa-concierge-bell',
+          role: ['owner'],
+          link: './master/member',
+        },
+        {
+          title: 'Member',
+          icon: 'fas fa-users',
+          role: ['owner'],
+          link: 'master/member',
+        },
+        {
+          title: 'Pegawai',
+          icon: 'fas fa-people-carry',
+          role: ['owner'],
+          link: 'master/member',
+        },
+        {
+          title: 'Hewan',
+          icon: 'fas fa-paw',
+          role: ['owner'],
+          link: 'master/animal',
+        },
+        {
+          title: 'Jenis Hewan',
+          icon: 'fas fa-dog',
+          role: ['owner'],
+          link: 'master/animal-type',
+        },
+        {
+          title: 'Ukuran Hewan',
+          icon: 'fas fa-cat',
+          role: ['owner'],
+          link: '/dashboard/master/animal-size',
+        },
+      ],
+      procurement: {
+        title: 'Pengadaan Produk',
+        role: ['owner'],
+        link: 'procurement',
+        icon: 'fas fa-first-aid',
+      },
+      payment: {
+        title: 'Pembayaran',
+        role: ['owner', 'cashier'],
+        link: 'payment',
+        icon: 'fas fa-file-invoice-dollar',
+      },
+      transaction: {
+        title: 'Transaksi',
+        role: ['owner'],
+        icon: 'fas fa-hand-holding-usd',
+        items: [
+          {
+            title: 'Produk',
+            role: ['owner', 'cs'],
+            link: 'transaction/product',
+            icon: 'fas fa-money-bill-wave-alt',
+          },
+          {
+            title: 'Layanan',
+            role: ['owner', 'cs'],
+            link: 'transaction/product',
+            icon: 'fas fa-money-bill-wave',
+          },
+        ],
+      },
+      mini: false,
+    };
+  },
+  props: ['value'],
+  watch: {
+    drawerData(val) {
+      this.$emit('input', val);
+      return val;
+    },
+    value(val) {
+      this.drawerData = val;
+    },
+  },
+};
+</script>

@@ -1,0 +1,122 @@
+import axios from 'axios';
+
+export default {
+  namespaced: true,
+  state: {
+    status: '',
+    token: localStorage.getItem('token') || '',
+    user: { },
+  },
+  mutations: {
+    auth_request(state) {
+      state.status = 'loading';
+    },
+    auth_success(state, payload) {
+      state.status = 'success';
+      state.token = payload.token;
+      state.user = payload.user;
+    },
+    auth_error(state) {
+      state.status = 'error';
+    },
+    logout(state) {
+      state.status = '';
+      state.token = '';
+    },
+  },
+  actions: {
+    login({ commit }, user) {
+      return new Promise((resolve, reject) => {
+        commit('auth_request');
+        axios
+          .post('auth', user)
+          .then((resp) => {
+            const { token } = resp.headers;
+            const user1 = resp.data.data;
+            localStorage.setItem('token', token);
+            axios.defaults.headers.common.Authorization = token;
+            commit('auth_success', { token, user: user1 });
+            resolve(resp);
+          })
+          .catch((err) => {
+            commit('auth_error');
+            localStorage.removeItem('token');
+            reject(err);
+          });
+      });
+    },
+    logout({ commit }) {
+      // eslint-disable-next-line no-unused-vars
+      return new Promise((resolve, _reject) => {
+        commit('logout');
+        localStorage.removeItem('token');
+        delete axios.defaults.headers.common.Authorization;
+        resolve();
+      });
+    },
+    register({ commit }, user) {
+      return new Promise((resolve, reject) => {
+        axios({ url: 'auth/register', data: user, method: 'POST' })
+          .then((resp) => {
+            resolve(resp);
+          })
+          .catch((err) => {
+            commit('auth_error', err);
+            localStorage.removeItem('token');
+            reject(err);
+          });
+      });
+    },
+    refresh({ commit, state }) {
+      if (state.token) {
+        commit('auth_request');
+        axios
+          .get('auth')
+          .then((res) => {
+            const { token } = res.headers;
+            const user1 = res.data.data;
+            localStorage.setItem('token', token);
+            axios.defaults.headers.common.Authorization = token;
+            commit('auth_success', { token, user: user1 });
+          })
+          .catch((err) => {
+            if (err.respose.status === 401) {
+              commit('auth_error', err);
+              localStorage.removeItem('token');
+            }
+          });
+      }
+    },
+  },
+  getters: {
+    isLoggedIn: (state) => !!state.token,
+    authStatus: (state) => state.status,
+    user: (state) => state.user,
+    isAuthorized: (state) => (roleAccess) => {
+      if (state.token) {
+        const { user } = state;
+        if (state.status === 'success' && user) {
+          const userRole = user.role;
+          for (let i = 0; i < roleAccess.length; i += 1) {
+            const element = roleAccess[i];
+            switch (element) {
+              case 'customer':
+                return userRole.customer;
+              case 'cashier':
+                return userRole.cashier;
+              case 'owner':
+                return userRole.owner;
+              case 'cs':
+                return userRole.customerService;
+              default:
+                return false;
+            }
+          }
+        } else {
+          return false;
+        }
+      }
+      return false;
+    },
+  },
+};
