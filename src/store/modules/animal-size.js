@@ -1,4 +1,5 @@
 import axios from 'axios';
+import Vue from 'vue';
 
 const ENDPOINT = 'api/animal-size';
 
@@ -12,6 +13,7 @@ export default {
     limit: 25,
     sortBy: 'name',
     orderBy: 'asc',
+    keyword: '',
   },
   mutations: {
     error(state) {
@@ -26,6 +28,7 @@ export default {
       state.paging = payload.paging;
     },
     add_success(state, payload) {
+      Vue.prototype.$notification.success('Berhasil menambahkan ukuran hewan');
       const obj = payload.data;
       state.status = payload.status;
       obj.acted = 'created';
@@ -33,15 +36,25 @@ export default {
       state.paging.total_item += 1;
     },
     update_success(state, { data, index }) {
+      Vue.prototype.$notification.success('Berhasil mengubah ukuran hewan');
       const obj = data.data;
       state.status = data.status;
       obj.acted = 'updated';
       Object.assign(state.data[index], obj);
     },
     delete_success(state, { index }) {
+      Vue.prototype.$notification.success('Berhasil menghapus ukuran hewan');
       state.status = 'OK';
       state.data.splice(index, 1);
       state.paging.total_item -= 1;
+    },
+    deleteM_success(state, payload) {
+      Vue.prototype.$notification.success('Berhasil menghapus ukuran hewan');
+      state.status = 'OK';
+      payload.data.forEach((element) => {
+        state.data.splice(state.data.findIndex((o) => o.id === element.id), 1);
+      });
+      state.paging.total_item -= payload.data.length;
     },
     set_limit(state, payload) {
       const nextNPage = Math.floor(state.paging.total_item / payload || 0) + 1;
@@ -53,11 +66,18 @@ export default {
     goto(state, payload) {
       state.offset = payload;
     },
+    set_sort(state, { sortBy, sortDesc }) {
+      state.sortBy = sortBy;
+      state.sortDesc = sortDesc;
+    },
+    set_keyword(state, keyword) {
+      state.keyword = keyword;
+    },
   },
   actions: {
     all({ commit, state }) {
       commit('set_loading');
-      return axios.get(`${ENDPOINT}/page?offset=${state.offset}&limit=${state.limit}&sortBy=${state.sortBy}&orderBy=${state.orderBy}`)
+      return axios.get(`${ENDPOINT}/page?offset=${state.offset}&limit=${state.limit}&sortBy=${state.sortBy}&orderBy=${state.orderBy}${state.keyword ? `&keyword=${state.keyword}` : ''}`)
         .then((res) => {
           commit('all_success', res.data);
         })
@@ -73,6 +93,7 @@ export default {
         })
         .catch(() => {
           commit('error');
+          Vue.prototype.$notification.error('Gagal menambahkan ukuran hewan');
         });
     },
     update({ commit }, { index, data }) {
@@ -83,6 +104,7 @@ export default {
         })
         .catch(() => {
           commit('error');
+          Vue.prototype.$notification.error('Gagal mengubah ukuran hewan');
         });
     },
     delete({ commit }, { index, data }) {
@@ -92,6 +114,20 @@ export default {
         })
         .catch(() => {
           commit('error');
+          Vue.prototype.$notification.error('Gagal menghapus ukuran hewan');
+        });
+    },
+    deleteMultiple({ commit }, arr) {
+      const ids = Array.from(arr, (o) => o.id);
+
+      commit('set_loading');
+      return axios.patch(ENDPOINT, ids)
+        .then((res) => {
+          commit('deleteM_success', res.data);
+        })
+        .catch(() => {
+          commit('error');
+          Vue.prototype.$notification.error('Gagal menghapus ukuran hewan');
         });
     },
     changeLimit({ commit, dispatch }, val) {
@@ -102,6 +138,14 @@ export default {
       commit('goto', val);
       dispatch('all');
     },
+    option({ commit, dispatch }, { sortBy, sortDesc }) {
+      commit('set_sort', { sortBy: sortBy[0], sortDesc: sortDesc[0] });
+      dispatch('all');
+    },
+    keywordChanged({ commit, dispatch }, key) {
+      commit('set_keyword', key);
+      dispatch('all');
+    },
   },
   getters: {
     isLoading: (state) => state.status.toLowerCase() === 'loading',
@@ -110,5 +154,6 @@ export default {
     limit: (state) => state.limit,
     totalItem: (state) => state.data.length,
     totalItemSelect: () => [5, 10, 25, 50, 100],
+    sortBy: (state) => state.sortBy,
   },
 };

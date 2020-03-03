@@ -6,6 +6,12 @@
     <core-view/>
   </v-app>
 </template>
+<style lang="css">
+  .small.fa-filter{
+    margin-top: 2px;
+    font-size: 16px !important;
+  }
+</style>
 <script>
 import Drawer from '../core.components/Drawer.vue';
 import View from '../core.components/DashboardView.vue';

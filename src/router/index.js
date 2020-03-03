@@ -34,6 +34,50 @@ const routes = [
         // which is lazy-loaded when the route is visited.
         component: () => import(/* webpackChunkName: "about" */ '../views/pages/MasterAnimalSize.vue'),
       },
+      {
+        path: 'master/animal-type',
+        name: 'AnimalType',
+        meta: {
+          auth: true,
+        },
+        // route level code-splitting
+        // this generates a separate chunk (about.[hash].js) for this route
+        // which is lazy-loaded when the route is visited.
+        component: () => import(/* webpackChunkName: "about" */ '../views/pages/MasterAnimalType.vue'),
+      },
+      {
+        path: 'master/supplier',
+        name: 'Supplier',
+        meta: {
+          auth: true,
+        },
+        // route level code-splitting
+        // this generates a separate chunk (about.[hash].js) for this route
+        // which is lazy-loaded when the route is visited.
+        component: () => import(/* webpackChunkName: "about" */ '../views/pages/MasterSupplier.vue'),
+      },
+      {
+        path: 'master/service',
+        name: 'Service',
+        meta: {
+          auth: true,
+        },
+        // route level code-splitting
+        // this generates a separate chunk (about.[hash].js) for this route
+        // which is lazy-loaded when the route is visited.
+        component: () => import(/* webpackChunkName: "about" */ '../views/pages/MasterService.vue'),
+      },
+      {
+        path: 'master/service-price',
+        name: 'ServicePrice',
+        meta: {
+          auth: true,
+        },
+        // route level code-splitting
+        // this generates a separate chunk (about.[hash].js) for this route
+        // which is lazy-loaded when the route is visited.
+        component: () => import(/* webpackChunkName: "about" */ '../views/pages/MasterServicePrice.vue'),
+      },
     ],
   },
   {

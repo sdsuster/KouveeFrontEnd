@@ -118,16 +118,28 @@ export default {
       master_role: ['owner'],
       master: [
         {
+          title: 'Supplier',
+          icon: 'fas fa-parachute-box',
+          role: ['owner'],
+          link: '/dashboard/master/supplier',
+        },
+        {
           title: 'Produk',
           icon: 'fas fa-boxes',
           role: ['owner'],
-          link: 'master/product',
+          link: '/dashboard/master/product',
         },
         {
           title: 'Layanan',
           icon: 'fas fa-concierge-bell',
           role: ['owner'],
-          link: './master/member',
+          link: '/dashboard/master/service',
+        },
+        {
+          title: 'Harga Layanan',
+          icon: 'fas fa-concierge-bell',
+          role: ['owner'],
+          link: '/dashboard/master/service-price',
         },
         {
           title: 'Member',
@@ -151,7 +163,7 @@ export default {
           title: 'Jenis Hewan',
           icon: 'fas fa-dog',
           role: ['owner'],
-          link: 'master/animal-type',
+          link: '/dashboard/master/animal-type',
         },
         {
           title: 'Ukuran Hewan',

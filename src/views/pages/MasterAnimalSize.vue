@@ -1,43 +1,65 @@
 <template>
   <v-container ref="dashboard_drawer" tag="section" style="min-height:100%" v-resize="resize" fluid>
-    <!-- <v-data-table
+    <v-data-table
       :headers="headers"
       :items="data"
       v-model="selected"
-      item-key="name"
+      item-key="id"
       class="elevation-2 px-2 font-weight-medium"
       show-select
       fixed-header
+      :sort-by="sortByComputed"
       hide-default-footer
       must-sort
+      :search="filter"
+      @update:options="optionChanged"
       :height="tableHeight"
       :loading="isLoadingComputed"
-      style="height: calc(100% - 10px);"
     >
       <template v-slot:top>
         <v-toolbar flat>
           <v-toolbar-title>Ukuran Hewan</v-toolbar-title>
+          <v-btn icon :loading="isLoadingComputed" @click="all()" class="ml-4">
+            <v-icon small>fa-sync</v-icon>
+          </v-btn>
+          <v-text-field
+            v-model="filter"
+            outlined
+            dense
+            color="secondary"
+            label="Filter"
+            filled
+            single-line
+            hide-details
+            prepend-inner-icon="small fas fa-filter"
+            class="ml-6 small-icon"
+            style="max-width:200px"
+          ></v-text-field>
+
           <v-spacer></v-spacer>
           <v-scale-transition origin="center center">
             <v-btn
               v-show="isSelectedComputed"
               color="error"
               class="mr-2"
-            ><v-icon small left>fa-trash</v-icon> Hapus ({{ selected.length }})</v-btn>
+              @click="deleteMultipleCall"
+            >
+              <v-icon small left>fa-trash</v-icon>
+              Hapus ({{ selected.length }})
+            </v-btn>
           </v-scale-transition>
+          <v-btn @click="showAdd" color="secondary">
+            <v-icon left small>fa-plus</v-icon>Tambah Data
+          </v-btn>
           <v-dialog v-model="showDialog" max-width="500px" persistent>
-            <template v-slot:activator="{ on }">
-              <v-btn v-on="on" color="secondary">
-                <v-icon left>fa-plus</v-icon>Tambah Data
-              </v-btn>
-            </template>
-            <v-card>
-              <v-card-title>
-                <span class="headline">{{ formTitle }}</span>
-              </v-card-title>
+            <v-form v-model="valid" ref="form" @submit.prevent="validate">
+              <v-card>
+                <v-card-title>
+                  <span class="headline">{{ formTitle }}</span>
+                </v-card-title>
+                <v-divider></v-divider>
 
-              <v-card-text class="pt-4">
-                <v-form v-model="valid" ref="form">
+                <v-card-text class="pt-4">
                   <v-text-field
                     v-model="object.name"
                     outlined
@@ -48,27 +70,37 @@
                     :counter="20"
                     style
                   ></v-text-field>
-                </v-form>
-              </v-card-text>
-              <v-divider></v-divider>
+                </v-card-text>
+                <v-divider></v-divider>
 
-              <v-card-actions class="px-4 py-2">
-                <v-spacer></v-spacer>
-                <v-btn
-                  color="secondary"
-                  :disabled="!valid"
-                  @click="save"
-                  :loading="isLoadingComputed"
-                >Simpan</v-btn>
-                <v-btn
-                  color="secondary"
-                  outlined
-                  @click="close"
-                  :loading="isLoadingComputed"
-                  style
-                >Batal</v-btn>
-              </v-card-actions>
-            </v-card>
+                <v-card-actions class="px-4 py-2">
+
+                  <div v-if="editState >= 0">
+                    <v-icon small>fa-clock</v-icon>
+                    <span class="ml-2 caption">
+                      <span class="text--secondary">Dibuat: </span>
+                      <span class="font-weight-bold">{{ object.created | date }}</span>
+                      - {{ object.createdBy }}
+                    </span>
+                  </div>
+                  <v-spacer></v-spacer>
+                  <v-btn
+                    color="secondary"
+                    :disabled="!valid"
+                    @click="save"
+                    :loading="isLoadingComputed"
+                    type="submit"
+                  >Simpan</v-btn>
+                  <v-btn
+                    color="secondary"
+                    outlined
+                    @click="close"
+                    :loading="isLoadingComputed"
+                    style
+                  >Batal</v-btn>
+                </v-card-actions>
+              </v-card>
+            </v-form>
           </v-dialog>
         </v-toolbar>
       </template>
@@ -81,21 +113,11 @@
           </v-chip>
         </v-layout>
       </template>
-      <template v-slot:item.created="{ item }">
-        <div class="pa-2">
-          <div>
-            <v-icon small>far fa-clock</v-icon>
-            <span class="mx-2 font-weight-medium">{{ item.created | time}}</span>
-            <b class="font-weight-black">WIB</b>
-          </div>
-          <div class="font-weight-medium grey--text caption">{{ item.created | date}}</div>
-        </div>
-      </template>
       <template v-slot:item.updated="{ item }">
-        <div class="pa-2">
+        <div class="py-2">
           <div>
             <v-icon small>far fa-clock</v-icon>
-            <span class="mx-2 font-weight-medium">{{ item.updated | time}}</span>
+            <span class="mx-2 font-weight-normal">{{ item.updated | time}}</span>
             <b class="font-weight-black">WIB</b>
           </div>
           <div class="font-weight-medium grey--text caption">{{ item.updated | date}}</div>
@@ -108,17 +130,7 @@
         <v-icon small class="mr-2" @click="editItem(item)">fa-pencil-alt</v-icon>
         <v-icon small @click="showDeleteDialog(item)">fa-trash-alt</v-icon>
       </template>
-      <template v-slot:no-data>
-        <v-btn color="primary">Reset</v-btn>
-      </template>
-    </v-data-table>-->
-    <DashboardTable
-      v-model="selected"
-      :loading="isLoadingComputed"
-      :header="headers"
-      :tableHeight="tableHeight"
-      :data="data"
-    />
+    </v-data-table>
     <v-footer color="transparent" class="px-0">
       <v-container fluid class="pa-0">
         <v-layout justify-end>
@@ -144,6 +156,7 @@
                 label
                 @change="pageSizeChanged"
                 dense
+                height="32"
               ></v-select>
             </v-flex>
             <v-flex grow>
@@ -165,19 +178,22 @@
               <v-text-field
                 v-model="tempPageNo"
                 color="light"
+                :rules="rules.page"
                 full-width
                 class="small-textfield flex-shrink-0"
                 outlined
-                dark
-                solo-inverted
+                filled
                 dense
+                @keyup.enter.native="onGotoField"
                 single-line
                 v-mask="pageMask"
                 hide-details
               ></v-text-field>
               <span class="caption ml-2 text--secondary flex-shrink-0">
                 dari
-                <span class="body-2 font-weight-black text--primary mr-2 flex-shrink-0">20</span>
+                <span
+                  class="body-2 font-weight-black text--primary mr-2 flex-shrink-0"
+                >{{ pagingComputed.total_page }}</span>
               </span>
             </v-flex>
           </v-card>
@@ -190,7 +206,8 @@
 
         <v-card-text>
           Apakah Anda yakin ingin menghapus item
-          <b>{{ object.name }}</b>
+          <b v-if="editState != -2">{{ object.name }}</b>
+          <b v-else>{{ selected[0].name }}, ...</b>
         </v-card-text>
         <v-divider></v-divider>
         <v-card-actions>
@@ -211,18 +228,15 @@
 }
 .select-n-item {
   max-width: 60px;
+  max-height: 38px;
 }
 </style>
 
-
 <script>
 import { mapActions, mapGetters } from 'vuex';
-import DashboardTable from '../../components/DashboardTable.vue';
 
 export default {
-  components: {
-    DashboardTable,
-  },
+  components: {},
   data() {
     return {
       valid: false,
@@ -231,10 +245,14 @@ export default {
           (v) => !!v || 'Nama tidak boleh kosong!',
           (v) => (v && v.length <= 20) || 'Nama tidak boleh lebih dari 20',
         ],
+        page: [
+          (v) => (v && v <= this.pagingComputed.total_page),
+        ],
       },
       deleteIndex: -1,
+      filter: '',
       deleteDialog: false,
-      localSelectedPage: 25,
+      localSelectedPage: 0,
       tempPageNo: 0,
       pageMask: '####',
       object: {},
@@ -249,13 +267,10 @@ export default {
         {
           text: 'Nama',
           align: 'start',
-          sortable: false,
           value: 'name',
         },
         { text: 'Diperbaharui oleh', value: 'updatedBy' },
         { text: 'Diperbaharui tanggal', value: 'updated' },
-        { text: 'Dibuat oleh', value: 'createdBy' },
-        { text: 'Dibuat tanggal', value: 'created' },
         { text: 'Aksi', value: 'action', sortable: false },
         // { text: 'Iron (%)', value: 'iron' },
         // { text: '', value: 'data-table-expand' },
@@ -264,12 +279,15 @@ export default {
   },
   methods: {
     ...mapActions('animalSize', [
-      'all',
       'add',
       'changeLimit',
       'goto',
       'update',
       'delete',
+      'option',
+      'keywordChanged',
+      'all',
+      'deleteMultiple',
     ]),
     ...mapGetters('animalSize', [
       'list',
@@ -278,6 +296,7 @@ export default {
       'isLoading',
       'limit',
       'totalItem',
+      'sortBy',
     ]),
     resize() {
       this.tableHeight = window.innerHeight - 122 - 80 - 64;
@@ -310,9 +329,16 @@ export default {
       this.showDialog = true;
     },
     deleteItem() {
-      this.delete({ index: this.deleteIndex, data: this.object }).then(() => {
-        this.close();
-      });
+      if (this.editState === -2) {
+        this.deleteMultiple(this.selected).then(() => {
+          this.close();
+          this.selected.splice(0, this.selected.length);
+        });
+      } else {
+        this.delete({ index: this.deleteIndex, data: this.object }).then(() => {
+          this.close();
+        });
+      }
     },
     showDeleteDialog(item) {
       this.deleteIndex = this.data.indexOf(item);
@@ -325,11 +351,28 @@ export default {
       setTimeout(() => {
         this.object = {};
         this.editState = -1;
-        this.$refs.form.resetValidation();
       }, 300);
     },
     validate() {
       return this.$refs.form.validate();
+    },
+    optionChanged(val) {
+      this.option(val);
+    },
+    deleteMultipleCall() {
+      this.editState = -2;
+      this.deleteDialog = true;
+    },
+    showAdd() {
+      this.showDialog = true;
+      setTimeout(() => {
+        this.$refs.form.resetValidation();
+      }, 10);
+    },
+    onGotoField() {
+      if (this.pagingComputed.total_page >= this.tempPageNo) {
+        this.goto(this.tempPageNo);
+      }
     },
   },
   computed: {
@@ -337,7 +380,10 @@ export default {
       return this.list();
     },
     pagingComputed() {
-      return this.paging();
+      const paging = this.paging();
+      // eslint-disable-next-line vue/no-side-effects-in-computed-properties
+      this.tempPageNo = paging.page;
+      return paging;
     },
     formTitle() {
       return this.editState === -1 ? 'Tambah Item' : 'Ubah Item';
@@ -364,9 +410,17 @@ export default {
     isSelectedComputed() {
       return this.selected.length !== 0;
     },
+    sortByComputed() {
+      return this.sortBy();
+    },
   },
-  created() {
-    this.all();
+  watch: {
+    $route(to) {
+      this.keywordChanged(to.query.keyword);
+    },
+  },
+  beforeUpdate() {
+    this.localSelectedPage = this.limitComputed;
   },
 };
 </script>

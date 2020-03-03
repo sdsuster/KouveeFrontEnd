@@ -20,6 +20,8 @@
         v-on:blur="searchBlurEvent"
         placeholder="Cari.."
         clearable
+        v-model="keyword"
+        @keyup.enter.native="onSearch"
       >
         <template v-slot:prepend-inner>
           <v-icon
@@ -56,6 +58,7 @@ export default {
     return {
       searchFocus: false,
       drawerData: true,
+      keyword: '',
     };
   },
   methods: {
@@ -65,6 +68,9 @@ export default {
     },
     searchBlurEvent() {
       this.searchFocus = false;
+    },
+    onSearch() {
+      this.$router.push(`?keyword=${this.keyword}`);
     },
   },
   props: ['value'],
