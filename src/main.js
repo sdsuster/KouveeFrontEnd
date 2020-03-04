@@ -3,12 +3,15 @@ import Axios from 'axios';
 import VueTheMask from 'vue-the-mask';
 import moment from 'moment';
 import VueNotification from '@kugatsu/vuenotification';
+import messaging from './fcm';
 import App from './App.vue';
 import router from './router';
 import store from './store';
 import vuetify from './plugins/vuetify';
 import 'roboto-fontface/css/roboto/roboto-fontface.css';
 import '@fortawesome/fontawesome-free/css/all.css';
+import 'firebase/analytics';
+import './registerServiceWorker';
 
 Vue.config.productionTip = false;
 Vue.prototype.$http = Axios;
@@ -64,6 +67,8 @@ if (token) {
   Vue.prototype.$http.defaults.headers.common.Authorization = token;
 }
 
+
+Vue.prototype.$messaging = messaging;
 new Vue({
   router,
   store,

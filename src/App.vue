@@ -11,6 +11,7 @@ export default {
   },
   created() {
     this.refresh();
+    this.$messaging.onMessage((payload) => console.log('Message received. ', payload));
   },
 };
 </script>

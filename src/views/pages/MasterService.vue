@@ -5,7 +5,7 @@
       :items="data"
       v-model="selected"
       item-key="id"
-      class="elevation-2 px-2 font-weight-medium"
+      class="elevation-2 px-2 "
       show-select
       fixed-header
       :sort-by="sortByComputed"

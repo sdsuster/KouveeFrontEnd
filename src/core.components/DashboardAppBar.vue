@@ -33,8 +33,8 @@
       </v-text-field>
 
     <v-spacer></v-spacer>
-    <v-btn icon>
-      <v-icon>fa-user</v-icon>
+    <v-btn icon class="mr-4">
+      <v-icon >far fa-bell</v-icon>
     </v-btn>
   </v-app-bar>
 </template>
