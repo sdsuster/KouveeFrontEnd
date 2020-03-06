@@ -37,6 +37,12 @@ Vue.filter('date', (value) => {
   if (value) {
     return moment(String(value), 'x').format('LL');
   }
+  return '-';
+});
+Vue.filter('serverImg', (value) => {
+  if (value) {
+    return Axios.defaults.baseURL + value;
+  }
   return '';
 });
 
@@ -44,13 +50,13 @@ Vue.filter('time', (value) => {
   if (value) {
     return moment(String(value), 'x').format('LT');
   }
-  return '';
+  return '-';
 });
 Vue.filter('dateTime', (value) => {
   if (value) {
     return moment(String(value), 'x').format('LLL');
   }
-  return '';
+  return '-';
 });
 Vue.filter('price', (value) => {
   if (value || value === 0) {

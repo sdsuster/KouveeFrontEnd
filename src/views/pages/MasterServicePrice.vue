@@ -153,7 +153,7 @@
                     :complete="step>2" step="2">Pilih jenis hewan</v-stepper-step>
 
                     <v-stepper-content step="2">
-                      <v-select
+                      <v-autocomplete
                         label="Jenis Hewan"
                         class="mt-2"
                         outlined
@@ -164,7 +164,7 @@
                         :items="animalTypeComputed"
                         hide-details
                         @change="onTypeSelected"
-                      ></v-select>
+                      ></v-autocomplete>
                       <v-row class="mx-1">
                         <v-btn text @click="step-=1">
                           <v-icon left>fa-arrow-left</v-icon>Kembali
@@ -180,7 +180,7 @@
                     <v-stepper-step color="secondary"
                     :complete="step>3" step="3">Pilih ukuran hewan</v-stepper-step>
                     <v-stepper-content step="3">
-                      <v-select
+                      <v-autocomplete
                         label="Ukuran Hewan"
                         class="my-2"
                         outlined
@@ -189,7 +189,7 @@
                         :items="animalSizeComputed"
                         item-text="name"
                         return-object
-                      ></v-select>
+                      ></v-autocomplete>
                       <v-row class="mx-1">
                         <v-btn text @click="step-=1">
                           <v-icon left>fa-arrow-left</v-icon>Kembali
@@ -264,7 +264,7 @@
         </v-toolbar>
       </template>
       <template v-slot:item.service.name="{ item }">
-        <v-layout align-baseline row justify-space-between>
+        <v-layout align-baseline row justify-space-between class="px-3">
           <span>{{item.service.name}}</span>
           <v-chip
             v-if="item.acted"
@@ -372,7 +372,7 @@
         <v-card-text>
           Apakah Anda yakin ingin menghapus harga
           <b v-if="editState != -2">{{ object.name }}</b>
-          <b v-else>{{ selected[0].service.name }}, ...</b>
+          <b v-else-if="selected[0]">{{ selected[0].service.name }}, ...</b>
         </v-card-text>
         <v-divider></v-divider>
         <v-card-actions>

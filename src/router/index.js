@@ -29,9 +29,7 @@ const routes = [
         meta: {
           auth: true,
         },
-        // route level code-splitting
-        // this generates a separate chunk (about.[hash].js) for this route
-        // which is lazy-loaded when the route is visited.
+
         component: () => import(/* webpackChunkName: "about" */ '../views/pages/MasterAnimalSize.vue'),
       },
       {
@@ -40,9 +38,7 @@ const routes = [
         meta: {
           auth: true,
         },
-        // route level code-splitting
-        // this generates a separate chunk (about.[hash].js) for this route
-        // which is lazy-loaded when the route is visited.
+
         component: () => import(/* webpackChunkName: "about" */ '../views/pages/MasterAnimalType.vue'),
       },
       {
@@ -51,10 +47,7 @@ const routes = [
         meta: {
           auth: true,
         },
-        // route level code-splitting
-        // this generates a separate chunk (about.[hash].js) for this route
-        // which is lazy-loaded when the route is visited.
-        component: () => import(/* webpackChunkName: "about" */ '../views/pages/MasterSupplier.vue'),
+        component: () => import('../views/pages/MasterSupplier.vue'),
       },
       {
         path: 'master/service',
@@ -62,10 +55,7 @@ const routes = [
         meta: {
           auth: true,
         },
-        // route level code-splitting
-        // this generates a separate chunk (about.[hash].js) for this route
-        // which is lazy-loaded when the route is visited.
-        component: () => import(/* webpackChunkName: "about" */ '../views/pages/MasterService.vue'),
+        component: () => import('../views/pages/MasterService.vue'),
       },
       {
         path: 'master/service-price',
@@ -73,10 +63,31 @@ const routes = [
         meta: {
           auth: true,
         },
-        // route level code-splitting
-        // this generates a separate chunk (about.[hash].js) for this route
-        // which is lazy-loaded when the route is visited.
-        component: () => import(/* webpackChunkName: "about" */ '../views/pages/MasterServicePrice.vue'),
+        component: () => import('../views/pages/MasterServicePrice.vue'),
+      },
+      {
+        path: 'master/product',
+        name: 'Product',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/MasterProduct.vue'),
+      },
+      {
+        path: 'master/animal',
+        name: 'Animal',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/MasterAnimal.vue'),
+      },
+      {
+        path: 'master/member',
+        name: 'Member',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/MasterMember.vue'),
       },
     ],
   },
@@ -85,10 +96,7 @@ const routes = [
     meta: {
       auth: false,
     },
-    // route level code-splitting
-    // this generates a separate chunk (about.[hash].js) for this route
-    // which is lazy-loaded when the route is visited.
-    component: () => import(/* webpackChunkName: "about" */ '../views/Flat.vue'),
+    component: () => import('../views/Flat.vue'),
     children: [
       {
         path: '',

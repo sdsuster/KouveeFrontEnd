@@ -1,5 +1,7 @@
 
-import * as firebase from 'firebase';
+import firebase from 'firebase/app';
+import 'firebase/messaging';
+import 'firebase/analytics';
 
 firebase.initializeApp({
   apiKey: 'AIzaSyACTTo6jKZoMXb-q1k86Uy38i2W43GnmgQ',
@@ -34,24 +36,36 @@ function sendTokenToServer(currentToken) {
           + 'unless it changes');
   }
 }
-messaging.getToken().then((currentToken) => {
-  if (currentToken) {
-    sendTokenToServer(currentToken);
-    // updateUIForPushEnabled(currentToken);
-  } else {
-    // Show permission request.
-    console.log('No Instance ID token available. Request permission to generate one.');
-    // Show permission UI.
-    Notification.requestPermission((status) => {
-      console.log('Status ', status);
-    });
+
+function notificationPermission() {
+  Notification.requestPermission().then((permission) => {
+    if (permission === 'granted') {
+      console.log('tes');
+      // eslint-disable-next-line no-use-before-define
+      getToken();
+    }
+  });
+}
+
+function getToken() {
+  messaging.getToken().then((currentToken) => {
+    if (currentToken) {
+      sendTokenToServer(currentToken);
+      // updateUIForPushEnabled(currentToken);
+    } else {
+      // Show permission request.
+      console.log('No Instance ID token available. Request permission to generate one.');
+      // Show permission UI.
+      notificationPermission();
+      setTokenSentToServer(false);
+    }
+  }).catch(() => {
+    console.log('An error occurred while retrieving token. ');
+    // showToken('Error retrieving Instance ID token. ', err);
     setTokenSentToServer(false);
-  }
-}).catch(() => {
-  console.log('An error occurred while retrieving token. ');
-  // showToken('Error retrieving Instance ID token. ', err);
-  setTokenSentToServer(false);
-});
+  });
+}
+getToken();
 messaging.onTokenRefresh(() => {
   messaging.getToken().then((refreshedToken) => {
     console.log('Token refreshed.');

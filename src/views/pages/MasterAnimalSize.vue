@@ -105,7 +105,7 @@
         </v-toolbar>
       </template>
       <template v-slot:item.name="{ item }">
-        <v-layout align-baseline row justify-space-between>
+        <v-layout align-baseline row justify-space-between class="px-3">
           <span>{{item.name}}</span>
           <v-chip v-if="item.acted" :color="getColor(item.acted)" small class="ma-2" label>
             <v-icon small left>fa-tag</v-icon>
@@ -271,6 +271,8 @@ export default {
         },
         { text: 'Diperbaharui oleh', value: 'updatedBy' },
         { text: 'Diperbaharui tanggal', value: 'updated' },
+        { text: 'Dibuat oleh', value: 'createdBy' },
+        { text: 'Dibuat tanggal', value: 'created' },
         { text: 'Aksi', value: 'action', sortable: false },
         // { text: 'Iron (%)', value: 'iron' },
         // { text: '', value: 'data-table-expand' },

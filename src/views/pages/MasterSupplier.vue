@@ -125,7 +125,7 @@
         </v-toolbar>
       </template>
       <template v-slot:item.name="{ item }">
-        <v-layout align-baseline row justify-space-between>
+        <v-layout align-baseline row justify-space-between class="px-3">
           <span>{{item.name}}</span>
           <v-chip v-if="item.acted" :color="getColor(item.acted)" small class="ma-2" label>
             <v-icon small left>fa-tag</v-icon>
@@ -231,7 +231,7 @@
         <v-card-text>
           Apakah Anda yakin ingin menghapus item
           <b v-if="editState != -2">{{ object.name }}</b>
-          <b v-else>{{ selected[0].name }}, ...</b>
+          <b v-else-if="selected[0]">{{ selected[0].name }}, ...</b>
         </v-card-text>
         <v-divider></v-divider>
         <v-card-actions>

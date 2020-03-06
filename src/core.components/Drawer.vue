@@ -4,12 +4,12 @@
     fixed
     app
     mobile-break-point="960">
-    <v-list-item class="px-2">
+    <v-list-item v-if="userC" class="px-2">
       <v-list-item-avatar>
-        <v-img src="https://randomuser.me/api/portraits/men/85.jpg"></v-img>
+        <v-img :src="userC.photoUrl | serverImg"></v-img>
       </v-list-item-avatar>
 
-      <v-list-item-title>{{ userC ? userC.name : "" }}</v-list-item-title>
+      <v-list-item-title>{{  userC.name }}</v-list-item-title>
     </v-list-item>
 
     <v-divider></v-divider>
@@ -110,6 +110,9 @@ export default {
     masterMenu() {
       return this.master.filter((item) => this.isAuthorizedC(item.role));
     },
+    userPic() {
+      return this.userC ? (this.$fi) : '';
+    },
   },
   data() {
     return {
@@ -145,19 +148,19 @@ export default {
           title: 'Member',
           icon: 'fas fa-users',
           role: ['owner'],
-          link: 'master/member',
+          link: '/dashboard/master/member',
         },
         {
           title: 'Pegawai',
           icon: 'fas fa-people-carry',
           role: ['owner'],
-          link: 'master/member',
+          link: '/dashboard/master/staff',
         },
         {
           title: 'Hewan',
           icon: 'fas fa-paw',
           role: ['owner'],
-          link: 'master/animal',
+          link: '/dashboard/master/animal',
         },
         {
           title: 'Jenis Hewan',

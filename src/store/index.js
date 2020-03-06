@@ -7,6 +7,9 @@ import animalType from './modules/animal-type';
 import supplier from './modules/supplier';
 import service from './modules/service';
 import servicePrice from './modules/service-price';
+import product from './modules/product';
+import animal from './modules/animal';
+import member from './modules/member';
 
 Vue.use(Vuex);
 
@@ -20,5 +23,8 @@ new Vuex.Store({
     supplier,
     service,
     servicePrice,
+    product,
+    animal,
+    member,
   },
 });
