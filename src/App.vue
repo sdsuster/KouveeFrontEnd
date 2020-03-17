@@ -15,3 +15,9 @@ export default {
   },
 };
 </script>
+
+<style lang="css">
+  .notificationCenter{
+    z-index: 10000!important;
+  }
+</style>

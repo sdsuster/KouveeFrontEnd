@@ -1,5 +1,5 @@
 <template>
-  <v-container fluid>
+  <v-container fluid style="max-height: 1000px;height:2000px; overflow-y:auto">
     <v-text-field
       v-model="filter"
       outlined
@@ -21,20 +21,22 @@
       :items="itemsComputed"
     >
       <template v-slot:card="{item}">
-        <v-img :src="item.photoUrl | serverImg" min-height="100" alt="foto profil"></v-img>
-        <v-card-text>
-          <v-row justify="center">
-            <span>
-              <b>{{item.name}}</b>
-            </span>
-          </v-row>
-          <v-row justify="center">
-            <span>{{item.telephone}}</span>
-          </v-row>
-        </v-card-text>
+        <v-card outlined>
+          <v-img :src="item.photoUrl | serverImg" min-height="100" alt="foto profil"></v-img>
+          <v-card-text>
+            <v-row justify="center">
+              <span>
+                <b>{{item.name}}</b>
+              </span>
+            </v-row>
+            <v-row justify="center">
+              <span>{{item.telephone}}</span>
+            </v-row>
+          </v-card-text>
+        </v-card>
       </template>
       <template v-slot:hover="{item}">
-        <v-card class="d-flex flex-column" max-width="250" style="opacity:.9">
+        <v-card class="d-flex flex-column" min-width="250" max-width="250" style="opacity:.9">
           <v-sheet class="d-flex flex-column align-center" color="secondary" dark>
             <v-avatar class="d-block mt-4" size="82">
               <v-img :src="item.photoUrl | serverImg" />
@@ -48,11 +50,10 @@
               style="background-color: #00000033;
                         width:100%;
                         line-height:40px"
-            >{{item.telephone || '-'}}
-            </div>
+            >{{item.telephone || '-'}}</div>
           </v-sheet>
           <v-card-text>
-            <div class=" text--primary">
+            <div class="text--primary">
               <b>Role</b>
             </div>
 
@@ -64,7 +65,8 @@
               >
                 <v-avatar color="white orange--text" left>
                   <b>{{getInitial(item.role.name)}}</b>
-                </v-avatar>{{item.role.name}}
+                </v-avatar>
+                {{item.role.name}}
               </v-chip>
             </div>
             <div class="mt-2 text--primary">
@@ -79,18 +81,19 @@
               <b>Alamat</b>
             </div>
             <v-card
-              class="caption pa-1 mt-1 mb-2  text--secondary"
+              class="caption pa-1 mt-1 mb-2 text--secondary"
               outlined
               style="max-height:5rem; overflow-y:auto"
-            >
-              {{item.address || '-'}}
-            </v-card>
+            >{{item.address || '-'}}</v-card>
           </v-card-text>
         </v-card>
       </template>
     </grid-picker>
-    <v-divider></v-divider>
-    <v-row class="pa-4">
+    <v-card
+      class="pa-4"
+      style="position: absolute; bottom: 0; left: 0; width: 100%;"
+      outlined
+    >
       <!-- <span class="caption ml-2 text--secondary flex-shrink-0">
         Menampilkan
         <span class="text--primary font-weight-black">
@@ -98,11 +101,13 @@
         <span>{{ elementLimit }}</span>
         dari {{ pagingComputed.total_item }}
         </span> item
-      </span> -->
-      <v-spacer></v-spacer>
+      </span>-->
+      <v-card-actions>
+        <v-spacer></v-spacer>
       <v-btn class="mr-4" color="secondary" @click="save">PILIH</v-btn>
       <v-btn color="secondary" @click="close" outlined>BATAL</v-btn>
-    </v-row>
+      </v-card-actions>
+    </v-card>
   </v-container>
 </template>
 
@@ -169,7 +174,6 @@ export default {
       }
     },
     value(val) {
-      console.log(val);
       if (val !== undefined && val !== null) {
         this.fetchUser(val.name || '');
       }

@@ -13,6 +13,7 @@
   }
 </style>
 <script>
+import { mapActions } from 'vuex';
 import Drawer from '../core.components/Drawer.vue';
 import View from '../core.components/DashboardView.vue';
 import AppBar from '../core.components/DashboardAppBar.vue';
@@ -25,6 +26,12 @@ export default {
     'core-view': View,
     'core-app-bar': AppBar,
   },
+  methods: {
+    ...mapActions('productCart', ['load']),
+    ...mapActions({
+      serviceCartLoad: 'serviceCart/load',
+    }),
+  },
 
   data: () => ({
     //
@@ -36,6 +43,10 @@ export default {
     },
   },
   watch: {
+  },
+  mounted() {
+    this.load();
+    this.serviceCartLoad();
   },
 };
 </script>

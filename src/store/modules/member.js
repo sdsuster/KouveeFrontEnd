@@ -43,6 +43,11 @@ export default {
       obj.photoUrl += `?lasmod=${(new Date()).getMilliseconds()}`;
       Object.assign(state.data[index], obj);
     },
+    set_role_success(state, { index }) {
+      state.status = 'OK';
+      Vue.prototype.$notification.success('Berhasil mengubah member');
+      state.data.splice(index, 1);
+    },
     delete_success(state, { index }) {
       Vue.prototype.$notification.success('Berhasil menghapus member');
       state.status = 'OK';
@@ -86,63 +91,22 @@ export default {
           commit('error');
         });
     },
-    add({ commit }, {
-      price, name, supplier, minimum, unit, photoUrl,
-    }) {
+    update({ commit }, { index, data }) {
       commit('set_loading');
-      return axios.post(ENDPOINT, {
-        price: price.replace(new RegExp(',', 'g'), ''),
-        minimum,
-        name,
-        supplier: supplier.id,
-        unit,
-      })
+      return axios.put(`${ENDPOINT}/${data.id}`, data)
         .then((res) => {
-          if (typeof (photoUrl) === 'string') {
-            commit('add_success', res.data);
-          } else {
-            const formData = new FormData();
-            formData.append('file', photoUrl);
-
-            axios.post(`file/upload/image/product/${res.data.data.id}`, formData).then((res1) => {
-              commit('add_success', res1.data);
-            }).catch(() => {
-              commit('add_success', res.data);
-              Vue.prototype.$notification.warning('Gagal mengupload gambar member');
-            });
-          }
+          commit('update_success', { data: res.data, index });
         })
         .catch(() => {
           commit('error');
-          Vue.prototype.$notification.error('Gagal menambahkan member');
+          Vue.prototype.$notification.error('Gagal mengubah member');
         });
     },
-    update({ commit }, { index, data }) {
+    updateRole({ commit }, { index, data }) {
       commit('set_loading');
-      const buf = data;
-      buf.price = buf.price.replace(new RegExp(',', 'g'), '');
-      const req = {
-        price: buf.price,
-        minimum: buf.minimum,
-        name: buf.name,
-        supplier: buf.supplier.id,
-        unit: buf.unit,
-      };
-      return axios.put(`${ENDPOINT}/${data.id}`, req)
+      return axios.put(`api/admin/role/${data.id}/${data.role}`)
         .then((res) => {
-          if (typeof (buf.photoUrl) === 'string') {
-            commit('update_success', { data: res.data, index });
-          } else {
-            const formData = new FormData();
-            formData.append('file', data.photoUrl);
-
-            axios.post(`file/upload/image/product/${data.id}`, formData).then((res1) => {
-              commit('update_success', { data: res1.data, index });
-            }).catch(() => {
-              commit('update_success', { data: res.data, index });
-              Vue.prototype.$notification.warning('Gagal mengupload gambar member');
-            });
-          }
+          commit('set_role_success', { data: res.data, index });
         })
         .catch(() => {
           commit('error');

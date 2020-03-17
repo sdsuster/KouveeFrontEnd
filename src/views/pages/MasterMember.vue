@@ -18,7 +18,7 @@
     >
       <template v-slot:top>
         <v-toolbar flat>
-          <v-toolbar-title>Produk</v-toolbar-title>
+          <v-toolbar-title>Kustomer</v-toolbar-title>
           <v-btn icon :loading="isLoadingComputed" @click="all()" class="ml-4">
             <v-icon small>fa-sync</v-icon>
           </v-btn>
@@ -62,84 +62,51 @@
                     outlined
                     :rules="rules.name"
                     dense
-                    label="Produk"
+                    label="Nama"
                     class
                     :counter="30"
                     style
                   ></v-text-field>
-                  <v-autocomplete
-                    v-model="object.supplier"
-                    :items="supplierSearchComputed"
-                    :search-input.sync="supplierSearch"
-                    :loading="supplierSearchLoading"
-                    :rules="rules.supplier"
-                    return-object
-                    validate-on-blur
-                    no-data-text="Supplier tidak ditemukan"
-                    item-text="name"
-                    label="Supplier (Cari..)"
-                    dense
-                    outlined
-                  ></v-autocomplete>
                   <v-text-field
-                    v-model.lazy="object.price"
+                    v-model="object.username"
+                    outlined
+                    dense
+                    label="Username"
+                    class="mt-2"
+                    style
+                    disabled
+                  ></v-text-field>
+                  <v-text-field
+                    v-model="object.email"
                     outlined
                     :rules="rules.name"
                     dense
-                    ref="priceAdd"
-                    label="Harga"
+                    label="Email"
                     class="mt-2"
-                    prefix="Rp."
-                    suffix="00,-"
-                    :counter="18"
-                    v-money="priceMask"
                     style
+                    disabled
                   ></v-text-field>
                   <v-text-field
-                    v-model="object.minimum"
+                    v-model="object.telephone"
                     outlined
-                    :rules="rules.minimum"
                     dense
-                    label="Minimum Produk"
+                    type="telp"
+                    label="No Telp"
                     class
-                    :counter="18"
-                    v-money="priceMask"
-                  >
-                    <template v-slot:append>
-                      <v-tooltip bottom>
-                        <template v-slot:activator="{on}">
-                          <v-icon v-on="on">far fa-question-circle</v-icon>
-                        </template>
-                        Jumlah minimal produk agar mendapatkan notifikasi.
-                      </v-tooltip>
-                    </template>
-                  </v-text-field>
-                  <v-text-field
-                    v-model="object.unit"
-                    outlined
-                    :rules="rules.unit"
-                    dense
-                    label="Unit Produk"
-                    class
-                    :counter="10"
-                    style
+                    :counter="15"
+                    v-mask="telpMask"
                   ></v-text-field>
-                  <v-file-input
-                    v-model="selectedImage"
-                    accept="image/png, image/jpeg"
-                    placeholder="Upload gambar"
-                    prepend-icon="fa-camera"
-                    :rules="rules.image"
-                    label="Gambar"
+
+                  <v-textarea
+                    v-model="object.address"
+                    :rules="rules.address"
+                    label="Alamat"
+                    outlined
                     dense
-                    class="mt-4"
-                  >
-                    <template v-slot:append-outer>
-                      <v-avatar tile size="84" class="mt-n6">
-                        <v-img :src="photoUrlComputed" alt="Gambar Produk" />
-                      </v-avatar>
-                    </template>
-                  </v-file-input>
+                    rows="5"
+                    auto-grow
+                    :counter="150"
+                  ></v-textarea>
                 </v-card-text>
                 <v-divider></v-divider>
 
@@ -175,7 +142,7 @@
       </template>
       <template v-slot:item.photoUrl="{item}">
         <v-avatar tile size="62" class="my-2">
-          <v-img :src="item.photoUrl | serverImg" alt="Gambar Produk" />
+          <v-img :src="item.photoUrl | serverImg" alt="Gambar Kustomer" />
         </v-avatar>
       </template>
       <template v-slot:item.name="{ item }">
@@ -183,7 +150,7 @@
           <span :class="item.deletedAt? 'red--text':''">{{item.name}}</span>
           <v-chip v-if="item.acted" :color="getColor(item.acted)" small class="ma-2" label>
             <v-icon small left>fa-tag</v-icon>
-            {{ getLabel(item.acted) }}
+            {{ getLabel( item.acted) }}
           </v-chip>
         </v-layout>
       </template>
@@ -201,10 +168,9 @@
         </div>
       </template>
       <template v-slot:item.address="{ item }">
-        <div class="inline-block text-truncate"
-              style="max-width:200px">
-        {{ item.address || '-'}}
-        </div>
+        <div class="inline-block text-truncate" style="max-width:200px">
+          {{ item.address || '-'}}
+          </div>
       </template>
       <template v-slot:item.verified="{ item }">
         <v-simple-checkbox v-model="item.verified" disabled></v-simple-checkbox>
@@ -215,14 +181,14 @@
       <template v-slot:item.action="{ item }">
         <v-tooltip top color="secondary">
           <template v-slot:activator="{on}">
-            <v-icon small class="mr-2" @click="editItem(item)" v-on="on">fa-level-up-alt</v-icon>
+            <v-icon small class="mr-2" @click="setRole(item)" v-on="on">fa-level-up-alt</v-icon>
           </template>
           <span>Menjadikan member sebagai pegawai</span>
         </v-tooltip>
         <v-icon small class="mr-2" @click="editItem(item)">fa-pencil-alt</v-icon>
         <v-tooltip top color="secondary">
           <template v-slot:activator="{on}">
-        <v-icon v-on="on" small @click="showDeleteDialog(item)">fa-ban</v-icon>
+            <v-icon v-on="on" small @click="showDeleteDialog(item)">fa-ban</v-icon>
           </template>
           <span>Memblokir member</span>
         </v-tooltip>
@@ -317,6 +283,34 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+    <v-dialog v-model="changeRole" persistent max-width="300">
+      <v-card>
+        <v-card-title>Promosi member</v-card-title>
+        <v-card-text>
+          <v-list>
+            <v-subheader class="pa-0">Silahkan pilih salah satu role:</v-subheader>
+            <v-list-item-group v-model="roleSelected" color="primary">
+              <v-list-item
+                :inactive="object.role != 'Cashier'"
+                @click="object.role = 'Cashier'"
+              >Cashier</v-list-item>
+              <v-divider></v-divider>
+              <v-list-item @click="object.role = 'Customer Service'">Customer Service</v-list-item>
+              <v-divider></v-divider>
+              <v-list-item @click="object.role = 'Owner'">Owner</v-list-item>
+            </v-list-item-group>
+          </v-list>
+        </v-card-text>
+        <v-divider></v-divider>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+
+          <v-btn color="error" text @click="putRole" :loading="isLoadingComputed">Yakin</v-btn>
+
+          <v-btn color="secondary" text @click="close" :loading="isLoadingComputed">Batal</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
   </v-container>
 </template>
 
@@ -332,25 +326,21 @@
 
 <script>
 import { mapActions, mapGetters } from 'vuex';
-import axios from 'axios';
 import { VMoney } from 'v-money';
-
-const supplierEndpoint = 'api/supplier';
 
 export default {
   data() {
     return {
       valid: false,
-      supplierSearch: null,
-      supplierSearchLoading: false,
       selectedImage: null,
+      changeRole: false,
+      telpMask: '###############',
       rules: {
         name: [
           (v) => !!v || 'Nama tidak boleh kosong!',
           (v) => (v && v.length <= 30) || 'Nama tidak boleh lebih dari 30 karakter',
         ],
         page: [(v) => v && v <= this.pagingComputed.total_page],
-        supplier: [(v) => v != null || 'Supplier tidak boleh kosong!'],
         minimum: [(v) => (v && v.length <= 18) || 'Minimum terlalu besar'],
         unit: [
           (v) => !!v || 'Unit tidak boleh kosong!',
@@ -365,6 +355,7 @@ export default {
       tempPageNo: 0,
       pageMask: '####',
       object: {},
+      roleSelected: null,
       showDialog: false,
       editState: -1,
       editText: '',
@@ -406,22 +397,20 @@ export default {
         },
         { text: 'Diperbaharui tanggal', value: 'updated' },
         {
-          text: 'Aksi', align: 'center', value: 'action', sortable: false,
+          text: 'Aksi',
+          align: 'center',
+          value: 'action',
+          sortable: false,
         },
         // { text: 'Iron (%)', value: 'iron' },
         // { text: '', value: 'data-table-expand' },
       ],
-      supplierList: [],
-      selectedSupplier: null,
-      priceMask: {
-        precision: 0,
-      },
     };
   },
   methods: {
     ...mapActions('member', [
-      'add',
       'changeLimit',
+      'updateRole',
       'goto',
       'update',
       'delete',
@@ -445,21 +434,20 @@ export default {
     save() {
       if (this.validate()) {
         if (this.editState >= 0) {
-          if (this.selectedImage != null) {
-            this.object.photoUrl = this.selectedImage;
-          }
           this.update({ index: this.editState, data: this.object }).then(() => {
             this.close();
           });
         } else {
-          if (this.selectedImage != null) {
-            this.object.photoUrl = this.selectedImage;
-          }
           this.add(this.object).then(() => {
             this.close();
           });
         }
       }
+    },
+    putRole() {
+      this.updateRole({ index: this.editState, data: this.object }).then(() => {
+        this.close();
+      });
     },
     getColor(val) {
       return val === 'created' ? 'success' : 'info';
@@ -471,10 +459,15 @@ export default {
       this.changeLimit(val);
     },
     editItem(item) {
-      this.supplierList = [item.supplier];
       this.editState = this.data.indexOf(item);
       this.object = { ...item };
       this.showDialog = true;
+    },
+    setRole(item) {
+      this.editState = this.data.indexOf(item);
+      this.object = { ...item };
+      this.object.role = null;
+      this.changeRole = true;
     },
     deleteItem() {
       if (this.editState === -2) {
@@ -495,8 +488,8 @@ export default {
     },
     close() {
       this.showDialog = false;
+      this.changeRole = false;
       this.deleteDialog = false;
-      this.supplierSearch = null;
       this.selectedImage = null;
       setTimeout(() => {
         this.object = {};
@@ -523,21 +516,6 @@ export default {
       if (this.pagingComputed.total_page >= this.tempPageNo) {
         this.goto(this.tempPageNo);
       }
-    },
-    fetchSupplier(val) {
-      axios
-        .get(
-          `${supplierEndpoint}/page?offset=1&limit=10&sortBy=name&orderBy=asc&keyword=${val}`,
-        )
-        .then((res) => {
-          this.supplierList = res.data.data;
-        })
-        .catch(() => {
-          // commit('error');
-        })
-        .finally(() => {
-          this.supplierSearchLoading = false;
-        });
     },
   },
   computed: {
@@ -598,18 +576,9 @@ export default {
     $route(to) {
       this.keywordChanged(to.query.keyword);
     },
-    supplierSearch(val) {
-      if (this.supplierSearchLoading) return;
-
-      this.supplierSearchLoading = true;
-      this.fetchSupplier(val);
-    },
   },
   beforeUpdate() {
     this.localSelectedPage = this.limitComputed;
-  },
-  created() {
-    this.fetchSupplier('');
   },
   directives: { money: VMoney },
 };

@@ -128,7 +128,7 @@
                       color="secondary"
                     ></v-date-picker>
                   </v-menu>
-                  <v-bottom-sheet v-model="userPickerDialog" scrollable>
+                  <v-bottom-sheet v-model="userPickerDialog" scrollable >
                   <template v-slot:activator="{ on }">
                     <v-text-field
                       :value="selectedUserNameComputed"
@@ -142,11 +142,13 @@
                   </template>
                   <v-card>
                     <v-card-title>Pilih Pemilik</v-card-title>
-                    <UserGridPicker
+                    <v-card-text  style="height: 70vh;">
+                      <UserGridPicker
                       v-model="object.user"
                       @abort="userPickerDialog = false"
                       @select="userPickerDialog = false"
                     />
+                    </v-card-text>
                   </v-card>
                 </v-bottom-sheet>
                 </v-card-text>
@@ -190,6 +192,9 @@
             {{ getLabel(item.acted) }}
           </v-chip>
         </v-layout>
+      </template>
+      <template v-slot:item.user="{ item }">
+        <span>{{ item.user? item.user.name : '-' }}</span>
       </template>
       <template v-slot:item.birthDate="{ item }">
         <span>{{ item.birthDate | date }}</span>

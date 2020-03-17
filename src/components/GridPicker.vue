@@ -1,6 +1,6 @@
 <template>
-  <v-container fluid>
-    <v-row>
+  <v-container fluid :style="maxHeightC+heightC+'overflow-y:auto'">
+    <v-row class="align-stretch">
       <v-col
         v-for="(item, i) in itemsDataC"
         :key="i"
@@ -12,16 +12,16 @@
       >
         <v-menu
           :close-on-content-click="false"
-          open-on-hover
+          :open-on-hover="hover"
           top
           offset-y
           allow-overflow
           transition="slide-y-transition"
         >
           <template v-slot:activator="{on}">
-            <v-card v-on="on" @click="selectedIndex = i">
+            <v-card flat color="transparent" class="pa-0" v-on="on" @click="selected = item">
               <slot v-bind:item="item" name="card"></slot>
-              <v-overlay absolute v-show="selectedId == item.id">
+              <v-overlay absolute v-show="selected.id == item.id">
                 <v-icon color="secondary" x-large>far fa-check-circle</v-icon>
               </v-overlay>
             </v-card>
@@ -39,7 +39,7 @@ export default {
   data() {
     return {
       itemsData: this.items,
-      selected: null,
+      selected: {},
       selectedIndex: -1,
       selectedId: -1,
     };
@@ -49,6 +49,10 @@ export default {
       type: Object,
       default: () => {},
     },
+    hover: {
+      type: Boolean,
+      default: () => true,
+    },
     items: {
       type: Array,
       default: () => [],
@@ -56,6 +60,12 @@ export default {
     text: {
       type: String,
       default: 'Tidak ada data yang ditemukan',
+    },
+    maxHeight: {
+      type: String,
+    },
+    height: {
+      type: String,
     },
     cols: {
       type: Number,
@@ -86,8 +96,11 @@ export default {
           // eslint-disable-next-line eqeqeq
           // eslint-disable-next-line no-constant-condition
           if (this.ignoredFieldForFilterC[key] !== true) {
-            const a = (String.prototype.toLowerCase.apply(o[key] || ''));
-            if (typeof (a) === 'string') {
+            if (typeof o[key] === 'object' && o[key] != null) {
+              return this.filterFunction(o[key], s);
+            }
+            const a = String.prototype.toLowerCase.apply(o[key] || '');
+            if (typeof a === 'string') {
               if (a.includes(s.toLowerCase())) {
                 return true;
               }
@@ -105,19 +118,28 @@ export default {
       type: Array,
       default: () => [],
     },
-
   },
   computed: {
     isEmpty() {
-      return this.itemsData == null || this.itemsData.length === 0;
+      return this.itemsDataC == null || this.itemsDataC.length === 0;
     },
-    colsC() { return this.cols; },
-    lgC() { return this.lg; },
-    smC() { return this.sm; },
-    mdC() { return this.md; },
-    xlC() { return this.xl; },
+    colsC() {
+      return this.cols;
+    },
+    lgC() {
+      return this.lg;
+    },
+    smC() {
+      return this.sm;
+    },
+    mdC() {
+      return this.md;
+    },
+    xlC() {
+      return this.xl;
+    },
     filterC() {
-      return this.filter;
+      return this.filter || '';
     },
     itemsDataC() {
       const self = this;
@@ -131,16 +153,25 @@ export default {
       });
       return o;
     },
+    maxHeightC() {
+      if (this.maxHeight !== null) {
+        return `max-height:${this.maxHeight};`;
+      }
+      return '';
+    },
+    heightC() {
+      if (this.height !== null) {
+        return `height:${this.height};`;
+      }
+      return '';
+    },
   },
   watch: {
     items(val) {
       this.itemsData = val;
     },
-    selectedIndex(i) {
-      if (i >= 0) {
-        this.selectedId = this.itemsData[i].id;
-        this.$emit('input', this.itemsData[i]);
-      }
+    selected(v) {
+      this.$emit('input', v);
     },
   },
 };

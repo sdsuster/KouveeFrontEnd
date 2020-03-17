@@ -113,6 +113,16 @@
           </v-chip>
         </v-layout>
       </template>
+      <template v-slot:item.created="{ item }">
+        <div class="py-2">
+          <div>
+            <v-icon small>far fa-clock</v-icon>
+            <span class="mx-2 font-weight-normal">{{ item.created | time}}</span>
+            <b class="font-weight-black">WIB</b>
+          </div>
+          <div class="font-weight-medium grey--text caption">{{ item.created | date}}</div>
+        </div>
+      </template>
       <template v-slot:item.updated="{ item }">
         <div class="py-2">
           <div>

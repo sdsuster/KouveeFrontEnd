@@ -3,8 +3,8 @@
     v-model="drawerData"
     fixed
     app
-    mobile-break-point="960">
-    <v-list-item v-if="userC" class="px-2">
+    mobile-break-point="1150">
+    <v-list-item v-if="userC" class="px-2" style="height:80px">
       <v-list-item-avatar>
         <v-img :src="userC.photoUrl | serverImg"></v-img>
       </v-list-item-avatar>
@@ -178,7 +178,7 @@ export default {
       procurement: {
         title: 'Pengadaan Produk',
         role: ['owner'],
-        link: 'procurement',
+        link: '/dashboard/master/procurement',
         icon: 'fas fa-first-aid',
       },
       payment: {
@@ -195,13 +195,19 @@ export default {
           {
             title: 'Produk',
             role: ['owner', 'cs'],
-            link: 'transaction/product',
+            link: '/dashboard/transaction/product',
             icon: 'fas fa-money-bill-wave-alt',
+          },
+          {
+            title: 'List Produk',
+            role: ['owner', 'cs'],
+            link: '/dashboard/master/transaction/product',
+            icon: 'fas fa-eye',
           },
           {
             title: 'Layanan',
             role: ['owner', 'cs'],
-            link: 'transaction/product',
+            link: '/dashboard/transaction/service',
             icon: 'fas fa-money-bill-wave',
           },
         ],

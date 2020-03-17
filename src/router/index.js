@@ -89,6 +89,46 @@ const routes = [
         },
         component: () => import('../views/pages/MasterMember.vue'),
       },
+      {
+        path: 'master/staff',
+        name: 'Staff',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/MasterStaff.vue'),
+      },
+      {
+        path: 'master/procurement',
+        name: 'Procurement',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/Procurement.vue'),
+      },
+      {
+        path: 'transaction/product',
+        name: 'ProductTransaction',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/ProductTransaction.vue'),
+      },
+      {
+        path: 'master/transaction/product',
+        name: 'MasterProductTransaction',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/MasterProductTransaction.vue'),
+      },
+      {
+        path: 'transaction/service',
+        name: 'ServiceTransaction',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/ServiceTransaction.vue'),
+      },
     ],
   },
   {
@@ -105,6 +145,14 @@ const routes = [
           auth: false,
         },
         component: () => import('../views/pages/Login.vue'),
+      },
+      {
+        path: '/experiment',
+        name: 'Experiment',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/Experiment.vue'),
       },
     ],
   },

@@ -30,7 +30,11 @@ Vue.use(VueNotification, {
   },
   showCloseIcn: true,
 });
-Axios.defaults.baseURL = 'http://localhost:8080/kouvee';
+if (process.env.NODE_ENV === 'development') {
+  Axios.defaults.baseURL = 'http://localhost:8080/kouvee';
+} else {
+  Axios.defaults.baseURL = 'https://t-science-253809.appspot.com/kouvee';
+}
 
 moment.locale('id');
 Vue.filter('date', (value) => {
