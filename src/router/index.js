@@ -1,6 +1,7 @@
 import Vue from 'vue';
 import VueRouter from 'vue-router';
 // import Home from '../views/Index.vue';
+import Flat from '../views/Flat.vue';
 import Dashboard from '../views/Dashboard.vue';
 import store from '../store';
 
@@ -129,6 +130,14 @@ const routes = [
         },
         component: () => import('../views/pages/ServiceTransaction.vue'),
       },
+      {
+        path: 'master/transaction/service',
+        name: 'MasterServiceTransaction',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/MasterServiceTransaction.vue'),
+      },
     ],
   },
   {
@@ -136,7 +145,7 @@ const routes = [
     meta: {
       auth: false,
     },
-    component: () => import('../views/Flat.vue'),
+    component: Flat,
     children: [
       {
         path: '',
@@ -156,7 +165,40 @@ const routes = [
       },
     ],
   },
-
+  {
+    path: '/register',
+    meta: {
+      auth: false,
+    },
+    component: Flat,
+    children: [
+      {
+        path: '',
+        name: 'Register_',
+        meta: {
+          auth: false,
+        },
+        component: () => import('../views/pages/Register.vue'),
+      },
+    ],
+  },
+  {
+    path: '/verify/:token',
+    meta: {
+      auth: false,
+    },
+    component: Flat,
+    children: [
+      {
+        path: '',
+        name: 'Verification',
+        meta: {
+          auth: false,
+        },
+        component: () => import('../views/pages/Verification.vue'),
+      },
+    ],
+  },
 ];
 
 const router = new VueRouter({

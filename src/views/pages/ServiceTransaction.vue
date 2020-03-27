@@ -16,8 +16,8 @@
         <v-stepper-step
           color="secondary"
           edit-icon="fa-pen"
-          :editable="stepperC > 2"
-          :complete="stepperC > 2"
+          :editable="stepperC >= 2"
+          :complete="stepperC >= 2"
           step="2"
           style
           class
@@ -73,7 +73,7 @@
                        class="ma-4 pa-2 d-flex flex-row align-center"
                       width="100%">
                         <v-avatar size="60">
-                          <v-img src="https://intra.lipi.go.id/public/uploads/foto/default/women.jpg"></v-img>
+                          <v-img :src="animalUserC.photoUrl | serverImg"></v-img>
                         </v-avatar>
                         <v-card-text>
                           <div class="text--primary subtitle-1">{{animalUserC.name}}</div>
@@ -101,8 +101,9 @@
                     </v-row>
                     <v-row justify="center" class="mt-2 body-1">Area Non Member</v-row>
                     <v-card-text>
-                      <v-form class="mt-6">
+                      <v-form v-model="valid" class="mt-6" ref="form" @submit.prevent="validate">
                         <v-text-field
+                          v-model="object.name"
                           dense
                           label="Nama"
                           :rules="rules.name"
@@ -111,9 +112,11 @@
                           outlined
                         ></v-text-field>
                         <v-text-field
+                          v-model="object.telephone"
                           dense
                           label="Telepon"
                           v-mask="telpMask"
+                          :rules="rules.telephone"
                           counter="18"
                           style
                           outlined
@@ -152,8 +155,10 @@
                           outlined
                           dense
                           rows="5"
+                          v-model="object.address"
                           auto-grow
                           :counter="150"
+                          :rules="rules.address"
                           id
                         ></v-textarea>
                       </v-form>
@@ -161,6 +166,14 @@
                   </v-card>
                 </v-col>
               </v-row>
+              <v-alert
+                dense
+                type="info"
+                v-if="!(animalUserC == null || animalUserC == undefined)"
+              >
+                Hewan tersebut sudah ada  <strong>pemiliknya</strong>
+                sehingga otomatis menjadi kustomer pada belanja kali ini
+              </v-alert>
             </v-card-text>
           </v-card>
 
@@ -171,7 +184,7 @@
 
             <v-spacer></v-spacer>
 
-            <v-btn color="secondary" @click="stepper = 2" text>
+            <v-btn color="secondary" @click="setNonCustomerAction" :disabled="!valid" text>
               Selanjutnya
               <v-icon right>fa-arrow-right</v-icon>
             </v-btn>
@@ -180,12 +193,12 @@
 
         <v-stepper-content step="3">
           <v-card class="mb-6">
-            <ServiceTransactionServiceList :offsetY="200" />
+            <ServiceTransactionServiceList :offsetY="200" :animalId="animalC.id"/>
           </v-card>
           <v-row class="px-4">
             <v-spacer></v-spacer>
 
-            <v-btn color="secondary" @click="stepper = 2" text>
+            <v-btn color="secondary" @click="goLastStep" :disabled="cartCounterC<=0" text>
               Selanjutnya
               <v-icon right>fa-arrow-right</v-icon>
             </v-btn>
@@ -203,41 +216,35 @@
                   <v-divider></v-divider>
                   <v-card-text class="d-flex flex-column align-center">
                     <v-avatar size="70">
-                      <v-img src="https://intra.lipi.go.id/public/uploads/foto/default/women.jpg"></v-img>
+                      <v-img  :src="photoImgC"></v-img>
+
                     </v-avatar>
-                    <span class="mt-2 text--primary subtitle-1">Jo Vianto</span>
-                    <span class="caption">081517090386</span>
+                    <span class="mt-2 text--primary subtitle-1">{{ customerC.name }}</span>
+                    <span class="caption">{{customerC.telephone}}</span>
                   </v-card-text>
                   <v-divider></v-divider>
                   <v-card-text class="d-flex flex-column">
                     <span class="mt-2 subtitle-2">
                       Tanggal Lahir :
-                      <span class="text--primary">24 Juli 1999</span>
+                      <span class="text--primary">{{ customerC.birthDate | date }}</span>
                     </span>
                     <span class="mt-2 subtitle-2  text-truncate d-inline-block"
                       style="max-height:28px;">
                       Alamat :
-                      <span class="text--primary">Lorem ipsum
-                        dolor sit amet consectetur
-                        adipisicing elit.
-                        Cupiditate magni molestias,
-                        amet optio error nulla eum alias rem ullam omnis placeat ratione,
-                        minima molestiae ea, l
-                        audantium libero. Placeat,
-                        labore sequi.</span>
+                      <span class="text--primary">{{ customerC.address }}</span>
                     </span>
                   </v-card-text>
                   <v-divider></v-divider>
                   <v-card-text class="d-flex flex-column">
                     <span class="mt-2 subtitle-2">
                       Nama Hewan :
-                      <span class="text--primary">Tes Tes</span>
+                      <span class="text--primary">{{ animalC.name }}</span>
                     </span>
                     <span class="mt-2 subtitle-2  text-truncate d-inline-block"
                       style="max-height:28px;">
                       Jenis - Ukuran :
                       <span class="text--primary">
-                        Y - Y</span>
+                        {{ animalC.type.name }} - {{ animalC.size.name }}</span>
                     </span>
                   </v-card-text>
                   <v-divider></v-divider>
@@ -245,9 +252,10 @@
                     <v-row>
                       <v-col>Total</v-col>
                       <v-spacer></v-spacer>
-                      <v-col class="error--text title text-right">{{ 120000 | price }}</v-col>
+                      <v-col class="error--text title text-right">{{ totalPriceC | price }}</v-col>
                     </v-row>
-                    <v-btn color="secondary" ><v-icon left small>fa-shopping-basket</v-icon>
+                    <v-btn color="secondary" @click="confirm">
+                      <v-icon left small>fa-shopping-basket</v-icon>
                     Lakukan Transaksi</v-btn>
                   </v-card-text>
                 </v-card>
@@ -281,6 +289,7 @@ export default {
   data() {
     return {
       selected: [],
+      valid: false,
       step: 1,
       maxDate: new Date().toISOString().substring(0, 10),
       showDateMenu: false,
@@ -298,6 +307,12 @@ export default {
         type: [(v) => !!v || 'Tipe hewan tidak boleh kosong'],
         size: [(v) => !!v || 'Ukuran hewan tidak boleh kosong'],
         birthDate: [(v) => !!v || 'Tanggal lahir tidak boleh kosong'],
+        telephone: [(v) => !!v || 'Telephone tidak boleh kosong'],
+
+        address: [
+          (v) => !!v || 'Alamat tidak boleh kosong!',
+          (v) => (v && v.length <= 150) || 'Alamat tidak boleh lebih dari 150',
+        ],
       },
       telpMask: '###############',
     };
@@ -307,19 +322,32 @@ export default {
       'add',
       'delete',
       'setAnimal',
+      'load',
+      'setNonCustomer',
+      'goLastStep',
+      'confirm',
     ]),
     ...mapGetters('serviceCart', [
-      'list',
+      'cart',
       'totalItemSelect',
       'isLoading',
       'stepper',
       'animalUser',
+      'animal',
+      'customer',
+      'totalPrice',
     ]),
     setAnimalAction() {
       this.setAnimal(this.selected[0])
         .then(() => {
           this.step = this.stepperC;
         });
+    },
+    validate() {
+      return this.$refs.form.validate();
+    },
+    setNonCustomerAction() {
+      this.setNonCustomer(this.object);
     },
   },
   computed: {
@@ -329,14 +357,36 @@ export default {
     animalUserC() {
       return this.animalUser();
     },
+    cartCounterC() {
+      const list = this.cart();
+      return list ? list.length : 0;
+    },
+    customerC() {
+      return this.customer();
+    },
+    animalC() {
+      return this.animal();
+    },
+    totalPriceC() {
+      return this.totalPrice();
+    },
+    photoImgC() {
+      return this.customerC.photoUrl ? this.$options.filters.serverImg(this.customerC.photoUrl) : 'https://intra.lipi.go.id/public/uploads/foto/default/women.jpg';
+    },
   },
   watch: {
     stepperC(val) {
       this.step = val;
     },
+    customerC(v) {
+      this.object = v;
+    },
   },
   beforeUpdate() {
     this.localSelectedPage = this.limitComputed;
+  },
+  created() {
+    this.load();
   },
 };
 </script>

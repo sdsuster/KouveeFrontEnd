@@ -6,6 +6,7 @@ export default {
     status: '',
     token: localStorage.getItem('token') || '',
     user: { },
+    loading: false,
   },
   mutations: {
     auth_request(state) {
@@ -22,6 +23,12 @@ export default {
     logout(state) {
       state.status = '';
       state.token = '';
+    },
+    set_loading(state) {
+      state.loading = true;
+    },
+    clear_loading(state) {
+      state.loading = false;
     },
   },
   actions: {
@@ -55,6 +62,7 @@ export default {
       });
     },
     register({ commit }, user) {
+      commit('set_loading');
       return new Promise((resolve, reject) => {
         axios({ url: 'auth/register', data: user, method: 'POST' })
           .then((resp) => {
@@ -64,8 +72,15 @@ export default {
             commit('auth_error', err);
             localStorage.removeItem('token');
             reject(err);
+          })
+          .finally(() => {
+            commit('clear_loading');
           });
       });
+    },
+    // eslint-disable-next-line no-unused-vars
+    verify({ commit }, token) {
+      return axios.post(`api/email/${token}`);
     },
     refresh({ commit, state }) {
       if (state.token) {
@@ -118,5 +133,6 @@ export default {
       }
       return false;
     },
+    isLoading: (state) => state.loading,
   },
 };

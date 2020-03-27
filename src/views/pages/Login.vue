@@ -54,7 +54,8 @@
                           <hr />
                         </v-col>
                       </v-row>
-                      <v-btn width="100%" large class color="secondary" outlined>Daftar</v-btn>
+                      <v-btn to="/register" width="100%" large class color="secondary"
+                      outlined>Daftar</v-btn>
                     </v-container>
                   </v-form>
                 </v-flex>
@@ -82,7 +83,10 @@ export default {
     on_login() {
       const { username } = this;
       const { password } = this;
-      this.login({ username, password });
+      this.login({ username, password })
+        .then(() => {
+          this.$router.push('/dashboard/master/animal-size');
+        });
     },
   },
 };

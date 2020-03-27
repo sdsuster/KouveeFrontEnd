@@ -8,6 +8,7 @@ export default {
     cart: { serviceCarts: [] },
     status: '',
     stepper: 1,
+    catalogueList: [],
   },
   mutations: {
     set_cart(state, payload) {
@@ -26,6 +27,7 @@ export default {
     },
     clear(state) {
       state.cart = { serviceCarts: [] };
+      state.stepper = 1;
     },
     move_stepper(state, step) {
       state.stepper += step;
@@ -39,7 +41,7 @@ export default {
   },
   getters: {
     cart: (state) => state.cart.serviceCarts,
-    animal: (state) => state.cart.animal,
+    animal: (state) => state.cart.animal || { type: {}, size: {} },
     isLoading: (state) => state.status === 'loading',
     totalPrice: (state) => {
       let buf = 0;
@@ -48,11 +50,16 @@ export default {
       });
       return buf;
     },
-    customer: (state) => state.cart.animal.user || {
-      name: state.cart.name,
-      address: state.cart.address,
-      telephone: state.cart.telephone,
-      birthDate: state.cart.birthDate,
+    customer: (state) => {
+      if (state.cart.animal) {
+        return state.cart.animal.user || {
+          name: state.cart.name,
+          address: state.cart.address,
+          telephone: state.cart.telephone,
+          birthDate: state.cart.birthDate,
+        };
+      }
+      return {};
     },
     stepper: (s) => s.stepper,
     animalUser: (s) => (s.cart.animal ? s.cart.animal.user : null),
@@ -91,6 +98,18 @@ export default {
           } else {
             commit('set_stepper', 2);
           }
+        })
+        .catch((err) => {
+          commit('set_error', err);
+        });
+    },
+    setNonCustomer({ commit }, customer) {
+      commit('set_loading');
+      axios.post(`${ENDPOINT}/customer`, customer)
+        .then((res) => {
+          Vue.prototype.$notification.success('Berhasil menyimpan data kustomer pada keranjang');
+          commit('set_cart', res.data.data);
+          commit('set_stepper', 3);
         })
         .catch((err) => {
           commit('set_error', err);
@@ -141,6 +160,9 @@ export default {
           commit('unset_loading');
           Vue.prototype.$notification.error('Gagal melakukan transaksi layanan dari keranjang');
         });
+    },
+    goLastStep({ commit }) {
+      commit('set_stepper', 4);
     },
   },
 };

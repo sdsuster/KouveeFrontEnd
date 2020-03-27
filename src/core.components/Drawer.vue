@@ -75,9 +75,25 @@
     <template v-slot:append>
       <v-divider></v-divider>
       <div class="pa-2">
-        <v-btn width="80%" class="grey--text" text>
-          <v-icon left>fas fa-sign-out-alt fa-flip-horizontal</v-icon>Log out
-        </v-btn>
+        <v-dialog
+            v-model="logoutDialog"
+            width="300">
+          <template v-slot:activator="{on}">
+            <v-btn v-on="on" width="80%" class="grey--text" text>
+              <v-icon left>fas fa-sign-out-alt fa-flip-horizontal</v-icon>Log out
+            </v-btn>
+          </template>
+          <v-card>
+            <v-card-title>Keluar</v-card-title>
+            <v-card-text>Apakah Anda yakin ingin keluar?</v-card-text>
+            <v-divider></v-divider>
+            <v-card-actions>
+              <v-spacer></v-spacer>
+              <v-btn outlined color="error" @click="logoutAction">YAKIN</v-btn>
+              <v-btn outlined color="secondary" @click="logoutDialog = false">TIDAK</v-btn>
+            </v-card-actions>
+          </v-card>
+        </v-dialog>
         <v-btn class="ml-2" v-on:click="TOGLE_THEME" icon>
           <v-icon>fas fa-sun</v-icon>
         </v-btn>
@@ -93,11 +109,19 @@ export default {
   methods: {
     ...mapGetters('auth', ['user', 'isAuthorized']),
     ...mapActions('layout', ['TOGLE_THEME']),
+    ...mapActions('auth', ['logout']),
     searchFocusEvent() {
       this.searchFocus = true;
     },
     searchBlurEvent() {
       this.searchFocus = false;
+    },
+    logoutAction() {
+      this.logout().then(() => {
+        this.$router.push({
+          name: 'Login_',
+        });
+      });
     },
   },
   computed: {
@@ -119,6 +143,7 @@ export default {
       drawerData: true,
       master_title: 'Master Data',
       master_role: ['owner'],
+      logoutDialog: false,
       master: [
         {
           title: 'Supplier',
@@ -209,6 +234,12 @@ export default {
             role: ['owner', 'cs'],
             link: '/dashboard/transaction/service',
             icon: 'fas fa-money-bill-wave',
+          },
+          {
+            title: 'List Layanan',
+            role: ['owner', 'cs'],
+            link: '/dashboard/master/transaction/service',
+            icon: 'fas fa-eye',
           },
         ],
       },

@@ -43,13 +43,13 @@
               <v-divider></v-divider>
               <v-card-actions>
                 <v-col class="pa-0">
-                  <v-btn color="error" outlined width="100%">
+                  <v-btn color="error" outlined width="100%" @click="singleDelete(item)">
                     <v-icon small left>fa-trash</v-icon> Hapus</v-btn>
                 </v-col>
 
                 <v-divider class="mx-2" vertical></v-divider>
                 <v-col class="pa-0">
-                  <v-btn color="secondary" outlined width="100%">
+                  <v-btn color="secondary" outlined width="100%" @click="editDialog(item)">
                     <v-icon small left>fa-pen</v-icon>Edit</v-btn>
                 </v-col>
               </v-card-actions>
@@ -62,6 +62,63 @@
         <div class="text-center">Tidak ada data tersedia</div>
       </template>
     </v-data-iterator>
+    <v-dialog v-model="deleteDialog" max-width="290" persistent>
+      <v-card>
+        <v-card-title class="headline">Apakah Anda yakin?</v-card-title>
+
+        <v-card-text>
+          {{deleteDialogText}}
+          <b
+            v-if="deleteState < 0"
+          >{{ detailProcurementSelected ?
+          detailProcurementSelected.servicePrice.service.name : '' }}</b>
+        </v-card-text>
+        <v-divider></v-divider>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+
+          <v-btn color="error" text @click="deleteItem" :loading="isLoadingComputed">Yakin</v-btn>
+
+          <v-btn
+            color="secondary"
+            text
+            @click="deleteDialog = false"
+            :loading="isLoadingComputed"
+          >Batal</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
+    <v-dialog v-model="addEditDialog" max-width="400" persistent>
+      <v-form v-model="valid" ref="form" @submit.prevent="validate">
+        <v-card>
+          <v-card-title>Ubah Jumlah Produk</v-card-title>
+          <v-divider></v-divider>
+          <v-card-text class="pt-6">
+            <v-text-field
+              v-model="object.totalItem"
+              outlined
+              dense
+              label="Jumlah Pengadaan"
+              class
+              :rules="rules.nItem"
+              :prefix="object.unit"
+              :counter="18"
+            ></v-text-field>
+          </v-card-text>
+          <v-divider></v-divider>
+          <v-card-actions class="px-2 py-2">
+            <v-spacer></v-spacer>
+            <v-btn
+              color="secondary"
+              :disabled="!valid"
+              @click="save_"
+              :loading="isLoadingComputed"
+            >Simpan</v-btn>
+            <v-btn outlined color="secondary" @click="close_">Tutup</v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-form>
+    </v-dialog>
   </v-container>
 </template>
 <script>
@@ -117,7 +174,8 @@ export default {
     close() {
       this.$emit('abort');
     },
-    singleDelete() {
+    singleDelete(obj) {
+      this.detailProcurementSelected = obj;
       this.deleteState = -1;
       this.deleteDialog = true;
     },
@@ -125,8 +183,8 @@ export default {
       this.deleteState = 1;
       this.deleteDialog = true;
     },
-    editDialog() {
-      this.object = { ...this.detailProcurementSelected };
+    editDialog(obj) {
+      this.object = { ...obj };
       this.editState = 1;
       this.showDialog();
     },

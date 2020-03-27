@@ -17,7 +17,7 @@
       <template v-slot:top>
         <v-toolbar flat>
           <v-toolbar-title>Layanan Tersedia</v-toolbar-title>
-          <v-btn icon :loading="isLoadingComputed" @click="all()" class="ml-4">
+          <v-btn icon :loading="isLoadingComputed" @click="all(animalIdC)" class="ml-4">
             <v-icon small>fa-sync</v-icon>
           </v-btn>
           <v-text-field
@@ -304,7 +304,7 @@ export default {
     };
   },
   methods: {
-    ...mapActions('servicePrice', [
+    ...mapActions('servicePriceAnimal', [
       'add',
       'changeLimit',
       'goto',
@@ -314,7 +314,7 @@ export default {
     ]),
     ...mapActions('serviceCart', ['addCart']),
     ...mapGetters('serviceCart', ['cart', 'totalPrice']),
-    ...mapGetters('servicePrice', [
+    ...mapGetters('servicePriceAnimal', [
       'list',
       'paging',
       'totalItemSelect',
@@ -359,7 +359,9 @@ export default {
       return this.$refs.form.validate();
     },
     optionChanged(val) {
-      this.option(val);
+      if (this.animalIdC) {
+        this.option({ ...val, id: this.animalIdC });
+      }
     },
     deleteMultipleCall() {
       this.editState = -2;
@@ -433,10 +435,16 @@ export default {
     offsetYC() {
       return this.offsetY;
     },
+    animalIdC() {
+      return this.animalId;
+    },
   },
   watch: {
     $route(to) {
       this.keywordChanged(to.query.keyword);
+    },
+    animalId(v) {
+      this.all(v);
     },
   },
   beforeUpdate() {
@@ -448,6 +456,7 @@ export default {
       type: Number,
       default: 0,
     },
+    animalId: Number,
   },
 };
 </script>

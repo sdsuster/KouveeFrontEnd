@@ -193,7 +193,7 @@
           </v-chip>
         </v-layout>
       </template>
-      <template v-slot:item.user="{ item }">
+      <template v-slot:item.user.name="{ item }">
         <span>{{ item.user? item.user.name : '-' }}</span>
       </template>
       <template v-slot:item.birthDate="{ item }">
@@ -377,7 +377,7 @@ export default {
         },
         {
           text: 'Pemilik',
-          value: 'user',
+          value: 'user.name',
         },
         {
           text: 'Tanggal Lahir',
