@@ -6,6 +6,7 @@
       v-model="selected"
       item-key="id"
       class="elevation-2 px-2"
+      :items-per-page="100"
       show-select
       fixed-header
       :sort-by="sortByComputed"

@@ -18,7 +18,9 @@
               <v-layout align-center row>
                 <v-flex s12 class="pl-6">
                   <v-form>
-                    <v-container>
+                    <v-container><v-alert v-if="msg != ''" :type="msgType">
+                        {{ msg }}
+                      </v-alert>
                       <v-text-field
                         v-model="username"
                         prepend-inner-icon="fas fa-user"
@@ -76,6 +78,8 @@ export default {
     username: '',
     password: '',
     show_password: false,
+    msg: '',
+    msgType: 'error',
   }),
   name: 'Login',
   methods: {
@@ -85,7 +89,17 @@ export default {
       const { password } = this;
       this.login({ username, password })
         .then(() => {
-          this.$router.push('/dashboard/master/animal-size');
+          this.$router.push('/dashboard/profile/update');
+        })
+        .catch((err) => {
+          if (err.response.status === 401) {
+            this.msgType = 'error';
+            this.msg = 'Email Anda belum terverifikasi. Mohon lakukan verifikasi!';
+          }
+          if (err.response.status === 404) {
+            this.msgType = 'error';
+            this.msg = 'Username atau password Anda salah!';
+          }
         });
     },
   },

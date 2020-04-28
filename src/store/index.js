@@ -10,6 +10,7 @@ import servicePrice from './modules/service-price';
 import servicePriceAnimal from './modules/service-price-animal';
 import product from './modules/product';
 import animal from './modules/animal';
+import animalUser from './modules/animal-user';
 import member from './modules/member';
 import staff from './modules/staff';
 import procurement from './modules/procurement';
@@ -18,6 +19,7 @@ import productCart from './modules/product-cart';
 import serviceCart from './modules/service-cart';
 import masterProductTransaction from './modules/master-product-transaction';
 import masterServiceTransaction from './modules/master-service-transaction';
+import profile from './modules/profile';
 
 Vue.use(Vuex);
 
@@ -42,5 +44,7 @@ new Vuex.Store({
     masterProductTransaction,
     servicePriceAnimal,
     masterServiceTransaction,
+    profile,
+    animalUser,
   },
 });

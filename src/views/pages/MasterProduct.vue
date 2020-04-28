@@ -3,6 +3,7 @@
     <v-data-table
       :headers="headers"
       :items="data"
+      :items-per-page="100"
       v-model="selected"
       item-key="id"
       class="elevation-2 px-2"
@@ -85,9 +86,9 @@
                     outlined
                   ></v-autocomplete>
                   <v-text-field
-                    v-model.lazy="object.price"
+                    v-model="object.price"
                     outlined
-                    :rules="rules.name"
+                    :rules="rules.price"
                     dense
                     ref="priceAdd"
                     label="Harga"
@@ -95,7 +96,6 @@
                     prefix="Rp."
                     suffix="00,-"
                     :counter="18"
-                    v-money="priceMask"
                     style
                   ></v-text-field>
                   <v-text-field
@@ -106,7 +106,6 @@
                     label="Minimum Produk"
                     class
                     :counter="18"
-                    v-money="priceMask"
                   >
                     <template v-slot:append>
                       <v-tooltip bottom>
@@ -335,11 +334,12 @@ export default {
         page: [(v) => v && v <= this.pagingComputed.total_page],
         supplier: [(v) => v != null || 'Supplier tidak boleh kosong!'],
         minimum: [(v) => (v && v.length <= 18) || 'Minimum terlalu besar'],
+        price: [(v) => (v && v.length <= 18) || 'Harga terlalu besar'],
         unit: [
           (v) => !!v || 'Unit tidak boleh kosong!',
           (v) => (v && v.length <= 10) || 'Unit tidak boleh lebih dari 10 karakter',
         ],
-        image: [(v) => !!v || 'Gambar tidak boleh kosong!'],
+        image: [(v) => (!!v || this.editState >= 0) || 'Gambar tidak boleh kosong!'],
       },
       deleteIndex: -1,
       filter: '',
@@ -454,6 +454,7 @@ export default {
       this.supplierList = [item.supplier];
       this.editState = this.data.indexOf(item);
       this.object = { ...item };
+      this.object.price = item.price;
       this.showDialog = true;
     },
     deleteItem() {

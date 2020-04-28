@@ -6,6 +6,7 @@
       v-model="selected"
       item-key="id"
       class="elevation-2 px-2"
+      :items-per-page="100"
       show-select
       fixed-header
       :sort-by="sortByComputed"
@@ -194,7 +195,7 @@
         </v-layout>
       </template>
       <template v-slot:item.user.name="{ item }">
-        <span>{{ item.user? item.user.name : '-' }}</span>
+        <span>{{ item.user? (item.user.name || item.user.email) : '-' }}</span>
       </template>
       <template v-slot:item.birthDate="{ item }">
         <span>{{ item.birthDate | date }}</span>
@@ -443,6 +444,7 @@ export default {
       buf.birthDate = (new Date(buf.birthDate)).toISOString().substring(0, 10);
 
       this.object = buf;
+
       this.showDialog = true;
     },
     deleteItem() {

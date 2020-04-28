@@ -7,6 +7,7 @@
       class="elevation-2 px-2"
       fixed-header
       :sort-by="sortByComputed"
+      :items-per-page="100"
       hide-default-footer
       must-sort
       :search="filter"
@@ -40,6 +41,9 @@
       </template>
       <template v-slot:item.total="{ item }">
         <span>{{item.total | price}}</span>
+      </template>
+      <template v-slot:item.member_name="{ item }">
+        <span>{{item.name || (item.member?item.member.name:"")}}</span>
       </template>
       <template v-slot:item.created="{ item }">
         <div class="py-2">
@@ -210,6 +214,11 @@ export default {
           text: 'Status',
           align: 'start',
           value: 'status',
+        },
+        {
+          text: 'Pelanggan',
+          align: 'start',
+          value: 'member_name',
         },
         {
           text: 'Total (Tidak Update)',

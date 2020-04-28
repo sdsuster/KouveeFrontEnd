@@ -9,20 +9,22 @@
         <v-img :src="userC.photoUrl | serverImg"></v-img>
       </v-list-item-avatar>
 
-      <v-list-item-title>{{  userC.name }}</v-list-item-title>
+      <v-list-item-title>{{  userC.name || userC.email }}</v-list-item-title>
     </v-list-item>
 
     <v-divider></v-divider>
     <v-list shaped>
       <v-list-group
         value="true"
-        v-if="isAuthorized(master_role)"
+        v-if="masterMenu.length>0"
         prepend-icon="fas fa-database"
         append-icon="fas fa-angle-down"
         no-action
       >
         <template v-slot:activator>
-          <v-list-item-title>{{ master_title }}</v-list-item-title>
+          <v-list-item-title >
+            {{ master_title }}
+          </v-list-item-title>
         </template>
         <v-list-item v-for="item in masterMenu" :key="item.title" link :to="item.link">
           <v-list-item-icon>
@@ -34,7 +36,7 @@
         </v-list-item>
       </v-list-group>
 
-      <v-list-item link :to="procurement.link">
+      <v-list-item link :to="procurement.link" v-if="procurementMenu">
         <v-list-item-icon>
           <v-icon>{{ procurement.icon }}</v-icon>
         </v-list-item-icon>
@@ -43,7 +45,7 @@
         </v-list-item-content>
       </v-list-item>
       <v-list-group
-        v-if="isAuthorized(transaction.role)"
+        v-if="transactionMenu.length>0"
         :prepend-icon="transaction.icon"
         append-icon="fas fa-angle-down"
         no-action
@@ -51,7 +53,7 @@
         <template v-slot:activator>
           <v-list-item-title>{{ transaction.title }}</v-list-item-title>
         </template>
-        <v-list-item v-for="item in transaction.items" :key="item.title" link :to="item.link">
+        <v-list-item v-for="item in transactionMenu" :key="item.title" link :to="item.link">
           <v-list-item-icon>
             <v-icon>{{ item.icon }}</v-icon>
           </v-list-item-icon>
@@ -60,7 +62,7 @@
           </v-list-item-content>
         </v-list-item>
       </v-list-group>
-      <v-list-item link :to="payment.link">
+      <v-list-item link :to="payment.link" v-if="isAuthorizedC(payment.role)">
         <v-list-item-icon>
           <v-icon>{{ payment.icon }}</v-icon>
         </v-list-item-icon>
@@ -68,8 +70,24 @@
           <v-list-item-title>{{ payment.title }}</v-list-item-title>
         </v-list-item-content>
       </v-list-item>
+      <v-list-item link :to="paymentService.link" v-if="isAuthorizedC(payment.role)">
+        <v-list-item-icon>
+          <v-icon>{{ paymentService.icon }}</v-icon>
+        </v-list-item-icon>
+        <v-list-item-content>
+          <v-list-item-title>{{ paymentService.title }}</v-list-item-title>
+        </v-list-item-content>
+      </v-list-item>
       <v-divider></v-divider>
       <v-subheader>Pengguna</v-subheader>
+      <v-list-item v-for="obj in userMenu.items" :key="obj.link" link :to="obj.link">
+        <v-list-item-icon>
+          <v-icon>{{ obj.icon }}</v-icon>
+        </v-list-item-icon>
+        <v-list-item-content>
+          <v-list-item-title>{{ obj.title }}</v-list-item-title>
+        </v-list-item-content>
+      </v-list-item>
     </v-list>
 
     <template v-slot:append>
@@ -134,6 +152,12 @@ export default {
     masterMenu() {
       return this.master.filter((item) => this.isAuthorizedC(item.role));
     },
+    procurementMenu() {
+      return this.isAuthorizedC(this.procurement.role);
+    },
+    transactionMenu() {
+      return this.transaction.items.filter((item) => this.isAuthorizedC(item.role));
+    },
     userPic() {
       return this.userC ? (this.$fi) : '';
     },
@@ -142,7 +166,7 @@ export default {
     return {
       drawerData: true,
       master_title: 'Master Data',
-      master_role: ['owner'],
+      master_role: ['owner', 'cs'],
       logoutDialog: false,
       master: [
         {
@@ -184,7 +208,7 @@ export default {
         {
           title: 'Hewan',
           icon: 'fas fa-paw',
-          role: ['owner'],
+          role: ['owner', 'cs'],
           link: '/dashboard/master/animal',
         },
         {
@@ -207,14 +231,20 @@ export default {
         icon: 'fas fa-first-aid',
       },
       payment: {
-        title: 'Pembayaran',
+        title: 'Pembayaran Produk',
         role: ['owner', 'cashier'],
-        link: 'payment',
+        link: '/dashboard/payment/product',
+        icon: 'fas fa-file-invoice-dollar',
+      },
+      paymentService: {
+        title: 'Pembayaran Layanan',
+        role: ['owner', 'cashier'],
+        link: '/dashboard/payment/service',
         icon: 'fas fa-file-invoice-dollar',
       },
       transaction: {
         title: 'Transaksi',
-        role: ['owner'],
+        role: ['owner', 'cs'],
         icon: 'fas fa-hand-holding-usd',
         items: [
           {
@@ -241,6 +271,29 @@ export default {
             link: '/dashboard/master/transaction/service',
             icon: 'fas fa-eye',
           },
+        ],
+      },
+      userMenu: {
+        items: [
+          {
+            title: 'Ubah Profil',
+            role: ['customer'],
+            link: '/dashboard/profile/update',
+            icon: 'fas fa-user',
+          },
+          {
+            title: 'Ganti Password',
+            role: ['customer'],
+            link: '/dashboard/profile/change-password',
+            icon: 'fas fa-lock',
+          },
+          {
+            title: 'Daftar Hewan',
+            role: ['customer'],
+            link: '/dashboard/user/animal',
+            icon: 'fas fa-paw',
+          },
+
         ],
       },
       mini: false,

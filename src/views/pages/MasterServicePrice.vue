@@ -9,6 +9,7 @@
       show-select
       fixed-header
       :sort-by="sortByComputed"
+      :items-per-page="100"
       hide-default-footer
       must-sort
       :search="filter"

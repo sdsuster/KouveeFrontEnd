@@ -4,6 +4,7 @@
       :headers="headers"
       :items="data"
       item-key="id"
+      :items-per-page="100"
       class="elevation-2 px-2"
       fixed-header
       :sort-by="sortByComputed"
@@ -155,6 +156,14 @@
         <v-card-actions class="pa-6">
           <span class="caption text--secondary mr-2">Customer Service:</span>
           {{ this.object.customerService.name }}
+          <span class="caption text--secondary ml-4 mr-2">Pembeli:</span>
+          {{ this.object.member ? this.object.member.name : this.object.name }}
+          <span class="caption text--secondary ml-4 mr-2" v-if="object.animal">Hewan:</span>
+          <b>{{ object.animal?object.animal.name:'' }}
+          -
+          </b>
+          {{ object.animal?object.animal.type.name:'' }} {{ object.animal?object.animal.size.name:''
+          }}
           <v-spacer></v-spacer>
           <span class="caption mr-2 text--secondary">No Transaksi:</span>
           {{this.object.no}}

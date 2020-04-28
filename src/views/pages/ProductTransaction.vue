@@ -6,6 +6,7 @@
       item-key="id"
       class="elevation-2 px-2"
       fixed-header
+      :items-per-page="100"
       :sort-by="sortByComputed"
       hide-default-footer
       must-sort

@@ -102,6 +102,10 @@ export default {
           });
       }
     },
+    getUser() {
+      return axios
+        .get('auth');
+    },
   },
   getters: {
     isLoggedIn: (state) => !!state.token,
@@ -114,15 +118,20 @@ export default {
           const userRole = user.role;
           for (let i = 0; i < roleAccess.length; i += 1) {
             const element = roleAccess[i];
+            console.log(element);
             switch (element) {
               case 'customer':
-                return userRole.customer;
+                if (userRole.customer) { return true; }
+                break;
               case 'cashier':
-                return userRole.cashier;
+                if (userRole.cashier) { return true; }
+                break;
               case 'owner':
-                return userRole.owner;
+                if (userRole.owner) { return true; }
+                break;
               case 'cs':
-                return userRole.customerService;
+                if (userRole.customerService) { return true; }
+                break;
               default:
                 return false;
             }

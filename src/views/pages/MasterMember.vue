@@ -4,6 +4,7 @@
       :headers="headers"
       :items="data"
       v-model="selected"
+      :items-per-page="100"
       item-key="id"
       class="elevation-2 px-2"
       show-select

@@ -22,6 +22,7 @@ export default {
     set_error(state, res) {
       Vue.prototype.$notification.error(res.response.data.errors.messages[0]);
       state.status = 'error';
+      state.status = '-';
     },
     clear(state) {
       state.cart = [];
@@ -104,6 +105,34 @@ export default {
         .catch(() => {
           commit('unset_loading');
           Vue.prototype.$notification.error('Gagal melakukan transaksi produk dari keranjang');
+        });
+    },
+    setAnimal({ commit }, animal) {
+      commit('set_loading');
+      axios.post(`${ENDPOINT}/animal?id=${animal.id}`)
+        .then((res) => {
+          Vue.prototype.$notification.success('Berhasil menyimpan hewan pada keranjang');
+          commit('set_cart', res.data.data);
+          if (res.data.data.animal.user != null) {
+            commit('set_stepper', 3);
+          } else {
+            commit('set_stepper', 2);
+          }
+        })
+        .catch((err) => {
+          commit('set_error', err);
+        });
+    },
+    setNonCustomer({ commit }, customer) {
+      commit('set_loading');
+      axios.post(`${ENDPOINT}/non-member`, customer)
+        .then((res) => {
+          Vue.prototype.$notification.success('Berhasil menyimpan data kustomer pada keranjang');
+          commit('set_cart', res.data.data);
+          commit('set_stepper', 3);
+        })
+        .catch((err) => {
+          commit('set_error', err);
         });
     },
   },

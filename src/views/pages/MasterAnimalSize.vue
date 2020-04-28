@@ -5,6 +5,7 @@
       :items="data"
       v-model="selected"
       item-key="id"
+      :items-per-page="100"
       class="elevation-2 px-2 "
       show-select
       fixed-header

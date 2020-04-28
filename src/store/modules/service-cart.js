@@ -22,6 +22,9 @@ export default {
       state.status = '-';
     },
     set_error(state, res) {
+      if (!res.response.data.errors) {
+        return;
+      }
       Vue.prototype.$notification.error(`Gagal Melakukan Aksi: ${res.response.data.errors.messages[0]}` || 'Kesalahan server');
       state.status = 'error';
     },

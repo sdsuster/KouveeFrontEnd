@@ -138,6 +138,38 @@ const routes = [
         },
         component: () => import('../views/pages/MasterServiceTransaction.vue'),
       },
+      {
+        path: 'payment/product',
+        name: 'PaymentProduct',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/PaymentProduct.vue'),
+      },
+      {
+        path: 'profile/change-password',
+        name: 'ChangePassword',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/ChangePassword.vue'),
+      },
+      {
+        path: 'profile/update',
+        name: 'ChangeProfile',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/ChangeProfile.vue'),
+      },
+      {
+        path: 'user/animal',
+        name: 'UserAnimal',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/MasterAnimalUser.vue'),
+      },
     ],
   },
   {

@@ -5,6 +5,7 @@
       :items="data"
       item-key="id"
       class="elevation-2 px-2"
+      :items-per-page="100"
       fixed-header
       :sort-by="sortByComputed"
       hide-default-footer
