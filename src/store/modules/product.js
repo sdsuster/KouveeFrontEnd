@@ -8,6 +8,7 @@ export default {
   state: {
     status: '',
     data: [],
+    top: [],
     paging: { page: 1 },
     offset: 1,
     limit: 25,
@@ -26,6 +27,9 @@ export default {
       state.status = payload.status;
       state.data = payload.data;
       state.paging = payload.paging;
+    },
+    top_success(state, payload) {
+      state.top = payload.data;
     },
     add_success(state, payload) {
       Vue.prototype.$notification.success('Berhasil menambahkan produk');
@@ -81,6 +85,26 @@ export default {
       return axios.get(`${ENDPOINT}/page?offset=${state.offset}&limit=${state.limit}&sortBy=${state.sortBy}&orderBy=${state.orderBy}${state.keyword ? `&keyword=${state.keyword}` : ''}`)
         .then((res) => {
           commit('all_success', res.data);
+        })
+        .catch(() => {
+          commit('error');
+        });
+    },
+    allHome({ commit }, state) {
+      commit('set_loading');
+      return axios.get(`${ENDPOINT}/page?offset=1&limit=9999&sortBy=${state.sortBy}&orderBy=${state.orderBy}${state.keyword ? `&keyword=${state.keyword}` : ''}`)
+        .then((res) => {
+          commit('all_success', res.data);
+        })
+        .catch(() => {
+          commit('error');
+        });
+    },
+    loadTop({ commit }) {
+      commit('set_loading');
+      return axios.get(`${ENDPOINT}/top`)
+        .then((res) => {
+          commit('top_success', res.data);
         })
         .catch(() => {
           commit('error');
@@ -192,6 +216,7 @@ export default {
   getters: {
     isLoading: (state) => state.status.toLowerCase() === 'loading',
     list: (state) => state.data,
+    top: (state) => state.top,
     paging: (state) => state.paging,
     limit: (state) => state.limit,
     totalItem: (state) => state.data.length,

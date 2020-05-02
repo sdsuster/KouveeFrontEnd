@@ -9,6 +9,31 @@ Vue.use(VueRouter);
 
 const routes = [
   {
+    path: '/',
+    meta: {
+      auth: null,
+    },
+    component: Flat,
+    children: [
+      {
+        path: '',
+        name: 'Home',
+        meta: {
+          auth: null,
+        },
+        component: () => import('../views/pages/Home.vue'),
+      },
+      {
+        path: '/about',
+        name: 'About',
+        meta: {
+          auth: null,
+        },
+        component: () => import('../views/pages/About.vue'),
+      },
+    ],
+  },
+  {
     path: '/dashboard',
     name: 'Home',
     component: Dashboard,

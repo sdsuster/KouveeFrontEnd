@@ -29,6 +29,10 @@ export default {
       state.data = payload.data;
       state.paging = payload.paging;
     },
+    allWP_success(state, payload) {
+      state.status = payload.status;
+      state.data = payload.data;
+    },
     add_success(state, payload) {
       Vue.prototype.$notification.success('Berhasil menambahkan harga layanan');
       const obj = payload.data;
@@ -88,6 +92,16 @@ export default {
       return axios.get(`${ENDPOINT}/page?offset=${state.offset}&limit=${state.limit}&sortBy=${state.sortBy}&orderBy=${state.orderBy}${state.keyword ? `&keyword=${state.keyword}` : ''}`)
         .then((res) => {
           commit('all_success', res.data);
+        })
+        .catch(() => {
+          commit('error');
+        });
+    },
+    allWithoutPagination({ commit }) {
+      commit('set_loading');
+      return axios.get(`${ENDPOINT}/`)
+        .then((res) => {
+          commit('allWP_success', res.data);
         })
         .catch(() => {
           commit('error');

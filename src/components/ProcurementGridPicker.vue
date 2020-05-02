@@ -211,7 +211,7 @@
         class="mr-4"
         color="primary"
         @click="editDialog"
-        :disabled="procurementC.noP||!isDetailProcurementSelectedC"
+        :disabled="procurementC.noPO||!isDetailProcurementSelectedC"
         :loading="isLoadingComputed"
         icon
         outlined
