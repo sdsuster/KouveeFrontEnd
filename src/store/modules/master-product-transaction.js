@@ -28,7 +28,7 @@ export default {
       state.paging = payload.paging;
     },
     add_success(state, payload) {
-      Vue.prototype.$notification.success('Berhasil menambahkan ukuran hewan');
+      Vue.prototype.$notification.success('Berhasil menambahkan transaksi produk');
       const obj = payload.data;
       state.status = payload.status;
       obj.acted = 'created';
@@ -36,20 +36,27 @@ export default {
       state.paging.total_item += 1;
     },
     update_success(state, { data, index }) {
-      Vue.prototype.$notification.success('Berhasil mengubah ukuran hewan');
+      Vue.prototype.$notification.success('Berhasil mengubah transaksi produk');
+      const obj = data.data;
+      state.status = data.status;
+      obj.acted = 'updated';
+      Object.assign(state.data[index], obj);
+    },
+    pay_success(state, { data, index }) {
+      Vue.prototype.$notification.success('Berhasil membayar transaksi produk');
       const obj = data.data;
       state.status = data.status;
       obj.acted = 'updated';
       Object.assign(state.data[index], obj);
     },
     delete_success(state, { index }) {
-      Vue.prototype.$notification.success('Berhasil menghapus ukuran hewan');
+      Vue.prototype.$notification.success('Berhasil menghapus transaksi produk');
       state.status = 'OK';
       state.data.splice(index, 1);
       state.paging.total_item -= 1;
     },
     deleteM_success(state, payload) {
-      Vue.prototype.$notification.success('Berhasil menghapus ukuran hewan');
+      Vue.prototype.$notification.success('Berhasil menghapus transaksi produk');
       state.status = 'OK';
       payload.data.forEach((element) => {
         state.data.splice(state.data.findIndex((o) => o.id === element.id), 1);
@@ -93,7 +100,7 @@ export default {
         })
         .catch(() => {
           commit('error');
-          Vue.prototype.$notification.error('Gagal menambahkan ukuran hewan');
+          Vue.prototype.$notification.error('Gagal menambahkan transaksi produk');
         });
     },
     update({ commit }, { index, data }) {
@@ -104,17 +111,29 @@ export default {
         })
         .catch(() => {
           commit('error');
-          Vue.prototype.$notification.error('Gagal mengubah ukuran hewan');
+          Vue.prototype.$notification.error('Gagal mengubah transaksi produk');
+        });
+    },
+    pay({ commit }, { index, data }) {
+      commit('set_loading');
+      return axios.post(`${ENDPOINT}/payment/${data.id}?totalPayment=${data.totalPayment}&discount=${data.totalDiscount}`)
+        .then((res) => {
+          commit('pay_success', { data: res.data, index });
+        })
+        .catch(() => {
+          commit('error');
+          Vue.prototype.$notification.error('Gagal membayar');
         });
     },
     delete({ commit }, { index, data }) {
+      commit('set_loading');
       return axios.delete(`${ENDPOINT}/${data.id}`)
         .then(() => {
           commit('delete_success', { index });
         })
         .catch(() => {
           commit('error');
-          Vue.prototype.$notification.error('Gagal menghapus ukuran hewan');
+          Vue.prototype.$notification.error('Gagal menghapus transaksi produk');
         });
     },
     deleteMultiple({ commit }, arr) {
@@ -127,7 +146,7 @@ export default {
         })
         .catch(() => {
           commit('error');
-          Vue.prototype.$notification.error('Gagal menghapus ukuran hewan');
+          Vue.prototype.$notification.error('Gagal menghapus transaksi produk');
         });
     },
     changeLimit({ commit, dispatch }, val) {

@@ -170,6 +170,12 @@ export default {
       logoutDialog: false,
       master: [
         {
+          title: 'Laporan',
+          icon: 'fas fa-file-pdf',
+          role: ['owner'],
+          link: '/dashboard/master/report',
+        },
+        {
           title: 'Supplier',
           icon: 'fas fa-parachute-box',
           role: ['owner'],
@@ -180,6 +186,12 @@ export default {
           icon: 'fas fa-boxes',
           role: ['owner'],
           link: '/dashboard/master/product',
+        },
+        {
+          title: 'Produk Hampir Habis',
+          icon: 'fas fa-boxes',
+          role: ['owner'],
+          link: '/dashboard/master/product-minimum',
         },
         {
           title: 'Layanan',
@@ -280,6 +292,12 @@ export default {
             role: ['customer'],
             link: '/dashboard/profile/update',
             icon: 'fas fa-user',
+          },
+          {
+            title: 'Transaksi Layanan',
+            role: ['customer'],
+            link: '/dashboard/transaction/service/my',
+            icon: 'fas fa-money-bill-wave',
           },
           {
             title: 'Ganti Password',

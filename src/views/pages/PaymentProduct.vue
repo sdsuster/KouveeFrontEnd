@@ -17,7 +17,7 @@
     >
       <template v-slot:top>
         <v-toolbar flat>
-          <v-toolbar-title>Jenis Hewan</v-toolbar-title>
+          <v-toolbar-title>Pembayaran Transaksi Produk</v-toolbar-title>
           <v-btn icon :loading="isLoadingComputed" @click="all()" class="ml-4">
             <v-icon small>fa-sync</v-icon>
           </v-btn>
@@ -60,14 +60,23 @@
                     <span class="error--text">{{ calculatePrice | price }}</span>
                   </h2>
                   <v-text-field
-                  v-if="object.user"
+                    v-model="object.totalPayment"
+                    outlined
+                    dense
+                    label="Total Pembayaran"
+                    class
+                    :rules="rules.totalPayment"
+                    :counter="18"
+                  ></v-text-field>
+                  <v-text-field
+                  v-if="object.member"
                     v-model="object.totalDiscount"
                     outlined
                     :rules="rules.totalDiscount"
                     dense
-                    label="Jenis Hewan"
+                    label="Total Diskon"
                     class
-                    :counter="20"
+                    :counter="18"
                     style
                   ></v-text-field>
                 </v-card-text>
@@ -85,7 +94,7 @@
                   <v-spacer></v-spacer>
                   <v-btn
                     color="secondary"
-                    :disabled="!valid"
+                    :disabled="!valid || !isPaymentValid"
                     @click="save"
                     :loading="isLoadingComputed"
                     type="submit"
@@ -141,11 +150,25 @@
         <td :colspan="headers.length">Peek-a-boo!</td>
       </template>
       <template v-slot:item.action="{ item }">
-        <v-icon small class="mr-2" @click="editItem(item)">fa-wallet</v-icon>
-        <v-icon small @click="showDeleteDialog(item)">fa-times</v-icon>
+        <v-icon
+          small
+          :disabled="item.totalPayment > 0"
+          class="mr-2"
+          @click="editItem(item)">fa-wallet</v-icon>
+        <v-icon
+          :disabled="item.totalPayment > 0"
+          small
+          @click="showDeleteDialog(item)">fa-times</v-icon>
       </template>
       <template v-slot:item.status="{ item }">
         <span :class="getStatusColor(item.totalPayment)">{{getStatus(item.totalPayment)}}</span>
+      </template>
+      <template v-slot:item.member_name="{ item }">
+        <span>{{item.name || (item.member?item.member.name:"")}}
+          <span v-if="item.member">
+            (Member)
+          </span>
+        </span>
       </template>
     </v-data-table>
     <v-footer color="transparent" class="px-0">
@@ -217,6 +240,25 @@
         </v-layout>
       </v-container>
     </v-footer>
+    <v-dialog v-model="kembalianDialog" max-width="290" persistent>
+      <v-card>
+        <v-card-title class="headline">Pembayaran Sukses</v-card-title>
+
+        <v-card-text>
+          Total kembalian:
+          <b v-if="editState != -2">{{
+             Number(this.object.totalPayment) -
+             this.calculatePrice -
+             Number(this.object.totalDiscount) | price }}</b>
+
+        </v-card-text>
+        <v-divider></v-divider>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+          <v-btn color="secondary" text @click="close" >Tutup</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
     <v-dialog v-model="deleteDialog" max-width="290" persistent>
       <v-card>
         <v-card-title class="headline">Apakah Anda yakin?</v-card-title>
@@ -225,6 +267,7 @@
           Apakah Anda yakin ingin membatalkan pesanan?
           <b v-if="editState != -2">{{ object.name }}</b>
           <b v-else-if="selected[0]">{{ selected[0]?selected[0].name:'' }}, ...</b>
+
         </v-card-text>
         <v-divider></v-divider>
         <v-card-actions>
@@ -257,6 +300,7 @@ export default {
   data() {
     return {
       valid: false,
+      kembalianDialog: false,
       rules: {
         name: [
           (v) => !!v || 'Nama tidak boleh kosong!',
@@ -264,6 +308,16 @@ export default {
         ],
         page: [
           (v) => (v && v <= this.pagingComputed.total_page),
+        ],
+        totalPayment: [
+
+          (v) => !!v || 'Total pembayaran tidak boleh kosong!',
+          (v) => (v && !Number.isNaN(Number(v))) || 'Angka tidak valid',
+        ],
+        totalDiscount: [
+
+          (v) => !!v || 'Total diskon tidak boleh kosong!',
+          (v) => (!Number.isNaN(Number(v))) || 'Angka tidak valid',
         ],
       },
       deleteIndex: -1,
@@ -296,6 +350,7 @@ export default {
           align: 'start',
           value: 'total',
         },
+        { text: 'Pelanggan', value: 'member_name' },
         { text: 'CS', value: 'customerService.name' },
         { text: 'Dibuat tanggal', value: 'created' },
         {
@@ -314,7 +369,7 @@ export default {
       'add',
       'changeLimit',
       'goto',
-      'update',
+      'pay',
       'delete',
       'option',
       'keywordChanged',
@@ -336,8 +391,8 @@ export default {
     save() {
       if (this.validate()) {
         if (this.editState >= 0) {
-          this.update({ index: this.editState, data: this.object }).then(() => {
-            this.close();
+          this.pay({ index: this.editState, data: this.object }).then(() => {
+            this.kembalianDialog = true;
           });
         } else {
           this.add(this.object).then(() => {
@@ -358,7 +413,8 @@ export default {
     editItem(item) {
       this.editState = this.data.indexOf(item);
       this.object = { ...item };
-
+      this.object.totalPayment = 0;
+      this.object.totalDiscount = 0;
       this.showDialog = true;
     },
     deleteItem() {
@@ -381,6 +437,7 @@ export default {
     close() {
       this.showDialog = false;
       this.deleteDialog = false;
+      this.kembalianDialog = false;
       setTimeout(() => {
         this.object = {};
         this.editState = -1;
@@ -427,6 +484,14 @@ export default {
         return buf;
       } catch (e) {
         return 0;
+      }
+    },
+    isPaymentValid() {
+      try {
+        return (Number(this.object.totalPayment) - (this.calculatePrice
+        - Number(this.object.totalDiscount)) >= 0);
+      } catch {
+        return false;
       }
     },
     pagingComputed() {

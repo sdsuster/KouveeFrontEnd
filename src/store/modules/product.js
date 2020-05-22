@@ -90,6 +90,16 @@ export default {
           commit('error');
         });
     },
+    allMinimum({ commit, state }) {
+      commit('set_loading');
+      return axios.get(`${ENDPOINT}/minimum/page?offset=${state.offset}&limit=${state.limit}&sortBy=${state.sortBy}&orderBy=${state.orderBy}${state.keyword ? `&keyword=${state.keyword}` : ''}`)
+        .then((res) => {
+          commit('all_success', res.data);
+        })
+        .catch(() => {
+          commit('error');
+        });
+    },
     allHome({ commit }, state) {
       commit('set_loading');
       return axios.get(`${ENDPOINT}/page?offset=1&limit=9999&sortBy=${state.sortBy}&orderBy=${state.orderBy}${state.keyword ? `&keyword=${state.keyword}` : ''}`)
@@ -200,17 +210,33 @@ export default {
       commit('set_limit', val);
       dispatch('all');
     },
+    changeLimitMinimum({ commit, dispatch }, val) {
+      commit('set_limit', val);
+      dispatch('allMinimum');
+    },
     goto({ commit, dispatch }, val) {
       commit('goto', val);
       dispatch('all');
+    },
+    gotoMinimum({ commit, dispatch }, val) {
+      commit('goto', val);
+      dispatch('allMinimum');
     },
     option({ commit, dispatch }, { sortBy, sortDesc }) {
       commit('set_sort', { sortBy: sortBy[0], sortDesc: sortDesc[0] });
       dispatch('all');
     },
+    optionMinimum({ commit, dispatch }, { sortBy, sortDesc }) {
+      commit('set_sort', { sortBy: sortBy[0], sortDesc: sortDesc[0] });
+      dispatch('allMinimum');
+    },
     keywordChanged({ commit, dispatch }, key) {
       commit('set_keyword', key);
       dispatch('all');
+    },
+    keywordChangedMinimum({ commit, dispatch }, key) {
+      commit('set_keyword', key);
+      dispatch('allMinimum');
     },
   },
   getters: {

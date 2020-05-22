@@ -30,12 +30,22 @@ const routes = [
           auth: null,
         },
         component: () => import('../views/pages/About.vue'),
+
+      },
+      {
+        path: '/services-status',
+        name: 'ServicesStatus',
+        meta: {
+          auth: null,
+        },
+        component: () => import('../views/pages/ServicesStatus.vue'),
+
       },
     ],
   },
   {
     path: '/dashboard',
-    name: 'Home',
+    name: 'DashboardHome',
     component: Dashboard,
     meta: {
       auth: true,
@@ -43,7 +53,7 @@ const routes = [
     children: [
       {
         path: '/about',
-        name: 'About',
+        name: 'DashboardAbout',
         // route level code-splitting
         // this generates a separate chunk (about.[hash].js) for this route
         // which is lazy-loaded when the route is visited.
@@ -66,6 +76,14 @@ const routes = [
         },
 
         component: () => import(/* webpackChunkName: "about" */ '../views/pages/MasterAnimalType.vue'),
+      },
+      {
+        path: 'master/report',
+        name: 'Report',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/Report.vue'),
       },
       {
         path: 'master/supplier',
@@ -98,6 +116,14 @@ const routes = [
           auth: true,
         },
         component: () => import('../views/pages/MasterProduct.vue'),
+      },
+      {
+        path: 'master/product-minimum',
+        name: 'ProductMinimum',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/MasterProductBelowMinimum.vue'),
       },
       {
         path: 'master/animal',
@@ -172,6 +198,14 @@ const routes = [
         component: () => import('../views/pages/PaymentProduct.vue'),
       },
       {
+        path: 'payment/service',
+        name: 'PaymentService',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/PaymentService.vue'),
+      },
+      {
         path: 'profile/change-password',
         name: 'ChangePassword',
         meta: {
@@ -194,6 +228,14 @@ const routes = [
           auth: true,
         },
         component: () => import('../views/pages/MasterAnimalUser.vue'),
+      },
+      {
+        path: 'transaction/service/my',
+        name: 'UserServicesStatus',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/UserServicesStatus.vue'),
       },
     ],
   },

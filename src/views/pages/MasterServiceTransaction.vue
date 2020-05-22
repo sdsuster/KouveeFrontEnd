@@ -59,6 +59,7 @@
         <v-icon small class="mr-2" @click="showItem(item)">fa-eye</v-icon>
       </template>
     </v-data-table>
+
     <v-footer color="transparent" class="px-0">
       <v-container fluid class="pa-0">
         <v-layout justify-end>
@@ -164,7 +165,7 @@
           {{this.object.no}}
           <v-divider class="mx-4" vertical></v-divider>
           <span class="mr-2 text--secondary subtitle-2">Total:</span>
-          <span class="mr-5 title error--text">{{totalPriceC | price}}</span>
+          <span class="mr-5 title error--text">{{this.object.total | price}}</span>
         </v-card-actions>
       </v-card>
     </v-dialog>
@@ -275,7 +276,6 @@ export default {
       }
     },
     showItem(item) {
-      console.log(item);
       this.object = item;
       this.showDialog = true;
     },

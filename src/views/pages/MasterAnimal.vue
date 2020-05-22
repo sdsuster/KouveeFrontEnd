@@ -590,9 +590,9 @@ export default {
       this.fetchType(val);
     },
     sizeSearch(val) {
-      if (this.SizeSearchLoading) return;
+      if (this.sizeSearchLoading) return;
 
-      this.SizeSearchLoading = true;
+      this.sizeSearchLoading = true;
       this.fetchSize(val);
     },
   },

@@ -2,8 +2,14 @@
   <v-app-bar app :color="$vuetify.theme.dark?'dark':'light'" absolute elevation="3">
     <!-- <v-app-bar-nav-icon></v-app-bar-nav-icon> -->
 
-    <v-toolbar-title>Kouvee</v-toolbar-title>
-
+    <v-toolbar-title>
+      <v-btn link text href="/">Kouvee</v-btn>
+    </v-toolbar-title>
+    <v-toolbar-items>
+      <v-list-item to="/services-status">
+        <v-list-item-title>Status Transaksi Layanan</v-list-item-title>
+      </v-list-item>
+    </v-toolbar-items>
     <v-spacer></v-spacer>
 
     <!-- <v-btn icon>

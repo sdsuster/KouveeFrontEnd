@@ -132,6 +132,7 @@
 
 <script>
 import { mapActions, mapGetters } from 'vuex';
+import axios from 'axios';
 
 export default {
   name: 'ChangePassword',
@@ -154,7 +155,6 @@ export default {
           (v) => (v && v.length <= 15) || 'Telephone tidak boleh lebih dari 15',
         ],
         img: [
-          (v) => !!v || 'Foto profil tidak boleh kosong!',
         ],
         name: [
           (v) => !!v || 'Kata sandi lama tidak boleh kosong',
@@ -173,15 +173,31 @@ export default {
   methods: {
     ...mapActions('profile', ['update']),
     ...mapGetters('auth', ['user']),
-    ...mapActions('auth', ['getUser']),
+    ...mapActions('auth', ['getUser', 'refresh']),
     validate() {
       if (this.$refs.form.validate() && !this.loading) {
         this.loading = true;
         this.update(this.object)
           .then((res) => {
             if (res.data.data) {
-              this.alertType = 'success';
-              this.alertMsg = 'Berhasil mengganti profile';
+              if (this.selectedImg == null) {
+                this.alertType = 'success';
+                this.alertMsg = 'Berhasil mengganti profile';
+              } else {
+                const formData = new FormData();
+                formData.append('file', this.selectedImg);
+
+                axios.post('file/upload/image/user/', formData).then(() => {
+                  this.alertType = 'success';
+                  this.alertMsg = 'Berhasil mengganti profile';
+                  this.selectedImg = null;
+                }).catch(() => {
+                  this.alertType = 'warning';
+                  this.alertMsg = 'Berhasil mengganti data profile, namun gagal mengubah foto profil';
+                }).finally(() => {
+                  this.refresh();
+                });
+              }
             } else {
               this.alertType = 'error';
               this.alertMsg = 'Gagal mengganti profile';
@@ -204,10 +220,10 @@ export default {
       return this.user();
     },
     photoUrlComputed() {
-      if (this.selectedImage) {
-        return URL.createObjectURL(this.selectedImage);
+      if (this.selectedImg) {
+        return URL.createObjectURL(this.selectedImg);
       }
-      return this.$options.filters.serverImg(this.object.photoUrl);
+      return this.$options.filters.serverImg(this.userC.photoUrl);
     },
   },
 };
