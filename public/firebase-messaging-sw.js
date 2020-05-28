@@ -26,7 +26,8 @@ messaging.setBackgroundMessageHandler((payload) => {
   const notificationTitle = data.title;
   const notificationOptions = {
     body: data.body,
-    icon: data.image,
+    // eslint-disable-next-line prefer-template
+    icon: 'http://localhost:8080/kouvee' + data.image,
   };
 
   return self.registration.showNotification(notificationTitle, notificationOptions);

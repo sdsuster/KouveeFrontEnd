@@ -133,6 +133,17 @@ export default {
           Vue.prototype.$notification.error('Gagal menambahkan transaksi layanan');
         });
     },
+    done({ commit }, obj) {
+      commit('set_loading');
+      return axios.put(`${ENDPOINT}/done/${obj.id}`, obj)
+        .then(() => {
+          Vue.prototype.$notification.success('Berhasil mengubah transaksi layanan');
+        })
+        .catch(() => {
+          commit('error');
+          Vue.prototype.$notification.error('Gagal menambahkan transaksi layanan');
+        });
+    },
     update({ commit }, { index, data }) {
       commit('set_loading');
       return axios.put(`${ENDPOINT}/${data.id}`, data)

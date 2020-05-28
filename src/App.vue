@@ -11,7 +11,22 @@ export default {
   },
   created() {
     this.refresh();
-    this.$messaging.onMessage((payload) => console.log('Message received. ', payload));
+    this.$messaging.onMessage((payload) => {
+      console.log(payload);
+      const { data } = payload;
+      const notificationTitle = data.title;
+      const notificationOptions = {
+        body: data.body,
+        // eslint-disable-next-line prefer-template
+        icon: 'http://localhost:8080/kouvee' + data.image,
+      };
+      navigator.serviceWorker.getRegistration('/firebase-cloud-messaging-push-scope').then((r) => {
+        // eslint-disable-next-line max-len
+        r.showNotification(notificationTitle, notificationOptions);
+      });
+      // eslint-disable-next-line max-len
+      // navigator.serviceWorker.ready.then((r) => r.showNotification(notificationTitle, notificationOptions));
+    });
   },
 };
 </script>

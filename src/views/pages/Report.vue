@@ -40,7 +40,6 @@
                     <v-date-picker
                       locale="id"
                       v-model="date"
-                      :max="maxDate"
                       @input="showDateMenu = false"
                       color="secondary"
                     ></v-date-picker>
@@ -63,6 +62,7 @@ import axios from 'axios';
 export default {
   data: () => ({
     selected: null,
+    showDateMenu: false,
     rules: {
 
       date: [(v) => !!v || 'Tanggal tidak boleh kosong'],

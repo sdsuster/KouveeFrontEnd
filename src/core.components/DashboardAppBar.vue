@@ -33,9 +33,52 @@
       </v-text-field>
 
     <v-spacer></v-spacer>
-    <v-btn icon class="mr-4">
-      <v-icon >far fa-bell</v-icon>
-    </v-btn>
+    <v-menu
+      transition="slide-y-transition"
+      bottom
+      left
+      offset-y
+      offset-x
+      v-model="notifopen"
+      max-width="450"
+      max-height="500"
+    >
+      <template v-slot:activator="{ on }">
+        <v-btn v-on="on" icon class="mr-4">
+          <v-icon >far fa-bell</v-icon>
+        </v-btn>
+      </template>
+
+      <v-card :loading="loading">
+        <v-list  three-line>
+          <template v-for="(item, id) in items">
+          <v-list-item
+            :key="id"
+          >
+          <v-list-item-avatar>
+              <img :src="item.product.photoUrl | serverImg" alt="Avatar">
+            </v-list-item-avatar>
+
+            <v-list-item-content>
+              <v-list-item-title>Stock {{ item.product.name }} Hampir Habis</v-list-item-title>
+
+              <v-list-item-subtitle>Produk ({{ item.product.name }}) saat ini hanya tersisa
+                {{ item.product.stock }} {{ item.product.unit }}
+
+              </v-list-item-subtitle>
+              <v-divider></v-divider>
+            </v-list-item-content>
+          </v-list-item>
+
+          <v-divider
+            v-if="id + 1 < items.length"
+            :key="id"
+          ></v-divider>
+        </template>
+
+        </v-list>
+      </v-card>
+    </v-menu>
   </v-app-bar>
 </template>
 
@@ -53,16 +96,28 @@
     }
 </style>
 <script>
+import { mapGetters, mapActions } from 'vuex';
+
 export default {
   data() {
     return {
       searchFocus: false,
       drawerData: true,
       keyword: '',
+      notifopen: false,
     };
   },
+  computed: {
+    items() {
+      return this.list();
+    },
+    loading() {
+      return this.isLoading();
+    },
+  },
   methods: {
-
+    ...mapGetters('notification', ['list', 'isLoading']),
+    ...mapActions('notification', ['all']),
     searchFocusEvent() {
       this.searchFocus = true;
     },
@@ -81,6 +136,11 @@ export default {
     },
     value(val) {
       this.drawerData = val;
+    },
+    notifopen(value) {
+      if (value === true) {
+        this.all();
+      }
     },
   },
 };

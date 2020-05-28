@@ -154,7 +154,12 @@
           small
           :disabled="item.totalPayment > 0"
           class="mr-2"
-          @click="editItem(item)">fa-wallet</v-icon>
+          @click="editItem(item)">fa-pen</v-icon>
+        <v-icon
+          small
+          :disabled="item.totalPayment > 0"
+          class="mr-2"
+          @click="payItem(item)">fa-wallet</v-icon>
         <v-icon
           :disabled="item.totalPayment > 0"
           small
@@ -279,6 +284,24 @@
         </v-card-actions>
       </v-card>
     </v-dialog>
+
+    <v-dialog
+      v-model="editDialog"
+      fullscreen
+      hide-overlay
+      transition="dialog-bottom-transition"
+    >
+      <v-card :color="$vuetify.theme.dark?'rgb(18, 18, 18)':''">
+        <v-toolbar color="secondary">
+          <v-toolbar-title class="white--text">Keranjang</v-toolbar-title>
+          <v-spacer></v-spacer>
+          <v-btn icon dark @click="editDialog = false">
+            <v-icon>fa-times</v-icon>
+          </v-btn>
+        </v-toolbar>
+        <ProductTransactionDetailC v-model="object" v-on:confirm="all()"/>
+      </v-card>
+    </v-dialog>
   </v-container>
 </template>
 
@@ -294,13 +317,15 @@
 
 <script>
 import { mapActions, mapGetters } from 'vuex';
+import ProductTransactionDetailC from '../../components/ProductTransactionDetailC.vue';
 
 export default {
-  components: {},
+  components: { ProductTransactionDetailC },
   data() {
     return {
       valid: false,
       kembalianDialog: false,
+      editDialog: false,
       rules: {
         name: [
           (v) => !!v || 'Nama tidak boleh kosong!',
@@ -411,6 +436,13 @@ export default {
       this.changeLimit(val);
     },
     editItem(item) {
+      this.editState = this.data.indexOf(item);
+      this.object = { ...item };
+      this.object.totalPayment = 0;
+      this.object.totalDiscount = 0;
+      this.editDialog = true;
+    },
+    payItem(item) {
       this.editState = this.data.indexOf(item);
       this.object = { ...item };
       this.object.totalPayment = 0;

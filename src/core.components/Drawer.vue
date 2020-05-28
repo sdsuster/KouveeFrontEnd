@@ -294,6 +294,12 @@ export default {
             icon: 'fas fa-user',
           },
           {
+            title: 'Riwayat Transaksi',
+            role: ['customer'],
+            link: '/dashboard/transaction/history',
+            icon: 'fas fa-history',
+          },
+          {
             title: 'Transaksi Layanan',
             role: ['customer'],
             link: '/dashboard/transaction/service/my',

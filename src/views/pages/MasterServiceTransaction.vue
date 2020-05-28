@@ -55,7 +55,12 @@
           <div class="font-weight-medium grey--text caption">{{ item.created | date}}</div>
         </div>
       </template>
+      <template v-slot:item.done="{ item }">
+        <v-simple-checkbox v-model="item.done" disabled></v-simple-checkbox>
+      </template>
       <template v-slot:item.action="{ item }">
+        <v-icon :disabled="item.done" small class="mr-2" @click="setDone(item)">
+          fas fa-check</v-icon>
         <v-icon small class="mr-2" @click="showItem(item)">fa-eye</v-icon>
       </template>
     </v-data-table>
@@ -129,6 +134,26 @@
         </v-layout>
       </v-container>
     </v-footer>
+
+    <v-dialog v-model="setDoneDialog" max-width="290">
+      <v-card>
+        <v-card-title class="headline">Apakah Anda yakin?</v-card-title>
+
+        <v-card-text>
+          Apakah Anda yakin jasa layanan telah selesai?
+        </v-card-text>
+        <v-divider></v-divider>
+        <v-card-actions>
+          <v-spacer></v-spacer>
+
+          <v-btn color="error" text @click="setDoneAction" :loading="isLoadingComputed">Yakin
+
+          </v-btn>
+
+          <v-btn color="secondary" text @click="close" :loading="isLoadingComputed">Batal</v-btn>
+        </v-card-actions>
+      </v-card>
+    </v-dialog>
     <v-dialog v-model="showDialog" scrollable>
       <v-card>
         <v-toolbar>
@@ -191,6 +216,7 @@ export default {
   data() {
     return {
       valid: false,
+      setDoneDialog: false,
       rules: {
         page: [(v) => v && v <= this.pagingComputed.total_page],
       },
@@ -229,6 +255,11 @@ export default {
         { text: 'CS', value: 'customerService.name' },
         { text: 'Dibuat tanggal', value: 'created' },
         {
+          text: 'Selesai',
+          value: 'done',
+          align: 'center',
+        },
+        {
           text: 'Aksi',
           value: 'action',
           sortable: false,
@@ -247,6 +278,7 @@ export default {
       'keywordChanged',
       'all',
       'deleteMultiple',
+      'done',
     ]),
     ...mapGetters('masterServiceTransaction', [
       'list',
@@ -275,9 +307,23 @@ export default {
         this.goto(this.tempPageNo);
       }
     },
+    close() {
+      this.showDialog = false;
+      this.setDoneDialog = false;
+    },
     showItem(item) {
       this.object = item;
       this.showDialog = true;
+    },
+    setDone(item) {
+      this.object = item;
+      this.setDoneDialog = true;
+    },
+    setDoneAction() {
+      this.done(this.object).then(() => {
+        this.all();
+        this.close();
+      });
     },
     pageSizeChanged(val) {
       this.changeLimit(val);
@@ -288,6 +334,7 @@ export default {
     getStatusColor(val) {
       return val > 0 ? 'success--text' : 'error--text';
     },
+
   },
   computed: {
     data() {

@@ -194,7 +194,7 @@
     >
       <v-card :color="$vuetify.theme.dark?'rgb(18, 18, 18)':''">
         <v-toolbar color="secondary">
-          <v-toolbar-title class="white--text">Keranjang</v-toolbar-title>
+          <v-toolbar-title class="white--text">Transaksi Produk</v-toolbar-title>
           <v-spacer></v-spacer>
           <v-btn icon dark @click="cartDialog = false">
             <v-icon>fa-times</v-icon>

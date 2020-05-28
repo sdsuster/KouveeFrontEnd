@@ -222,6 +222,14 @@ const routes = [
         component: () => import('../views/pages/ChangeProfile.vue'),
       },
       {
+        path: 'transaction/history',
+        name: 'TransactionHistory',
+        meta: {
+          auth: true,
+        },
+        component: () => import('../views/pages/TransactionHistory.vue'),
+      },
+      {
         path: 'user/animal',
         name: 'UserAnimal',
         meta: {

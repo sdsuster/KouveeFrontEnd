@@ -14,6 +14,7 @@ import animalUser from './modules/animal-user';
 import member from './modules/member';
 import staff from './modules/staff';
 import procurement from './modules/procurement';
+import notification from './modules/notification';
 import detailProcurement from './modules/detail-procurement';
 import productCart from './modules/product-cart';
 import serviceCart from './modules/service-cart';
@@ -46,5 +47,6 @@ new Vuex.Store({
     masterServiceTransaction,
     profile,
     animalUser,
+    notification,
   },
 });

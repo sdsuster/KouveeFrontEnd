@@ -3,6 +3,7 @@
     <v-data-table
       :headers="headers"
       :items="data"
+
       item-key="id"
       class="elevation-2 px-2"
       :items-per-page="100"
@@ -28,6 +29,7 @@
             color="secondary"
             label="Filter"
             filled
+
             single-line
             hide-details
             prepend-inner-icon="small fas fa-filter"

@@ -2,6 +2,7 @@
 import firebase from 'firebase/app';
 import 'firebase/messaging';
 import 'firebase/analytics';
+import axios from 'axios';
 
 firebase.initializeApp({
   apiKey: 'AIzaSyACTTo6jKZoMXb-q1k86Uy38i2W43GnmgQ',
@@ -30,6 +31,9 @@ function sendTokenToServer(currentToken) {
   if (!isTokenSentToServer()) {
     console.log('Sending token to server...');
     // TODO(developer): Send the current token to your server.
+
+
+    axios.post(`auth/messaging?token=${currentToken}`);
     setTokenSentToServer(true);
   } else {
     console.log('Token already sent to server so won\'t send it again '

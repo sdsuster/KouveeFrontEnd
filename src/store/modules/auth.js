@@ -1,4 +1,8 @@
 import axios from 'axios';
+import firebase from 'firebase/app';
+import 'firebase/messaging';
+
+const messaging = firebase.messaging();
 
 export default {
   namespaced: true,
@@ -39,10 +43,21 @@ export default {
           .post('auth', user)
           .then((resp) => {
             const { token } = resp.headers;
+            // const messagingToken = localStorage.getItem('');
             const user1 = resp.data.data;
             localStorage.setItem('token', token);
             axios.defaults.headers.common.Authorization = token;
             commit('auth_success', { token, user: user1 });
+
+            messaging.getToken().then((currentToken) => {
+              if (currentToken) {
+                axios.post(`auth/messaging?token=${currentToken}`);
+
+                window.localStorage.setItem('sentToServer', '1');
+                // updateUIForPushEnabled(currentToken);
+              }
+            });
+
             resolve(resp);
           })
           .catch((err) => {
@@ -58,6 +73,15 @@ export default {
         commit('logout');
         localStorage.removeItem('token');
         delete axios.defaults.headers.common.Authorization;
+
+
+        messaging.getToken().then((currentToken) => {
+          if (currentToken) {
+            axios.delete(`auth/messaging?token=${currentToken}`);
+            // updateUIForPushEnabled(currentToken);
+          }
+        });
+        window.localStorage.setItem('sentToServer', '0');
         resolve();
       });
     },
